@@ -1,0 +1,24 @@
+{
+ "sample": "treated (expiring) stock-days, July-December 2022, K* series matched to Cboe Open-Close (C1)",
+ "n_treated": 3479,
+ "n_matched": 3111,
+ "share_mm_long": 0.581,
+ "share_mm_short": 0.361,
+ "panelA_nonzero_customer_opening_flow": {
+  "n": 2261,
+  "custbuy_proxybuy": 0.484, "n_proxybuy": 95,
+  "custbuy_proxysell": 0.525, "n_proxysell": 1523,
+  "custbuy_ivup": 0.451, "custbuy_ivdown": 0.489,
+  "custbuy_built": 0.522, "custbuy_notbuilt": 0.398
+ },
+ "panelB_pin25": {
+  "stock_and_date_FE": {"nobs": 3111, "oir": [-0.1026, -1.20], "mm_long": [-0.0551, -1.15], "oir_mmlong": [0.1033, 1.16]},
+  "stock_and_date_FE_cov": {"nobs": 2614, "oir": [-0.1095, -1.01], "mm_long": [-0.0707, -1.23], "oir_mmlong": [0.1266, 1.10]},
+  "date_FE": {"nobs": 3111, "oir": [0.0061, 0.17], "mm_long": [-0.0056, -0.20], "oir_mmlong": [0.0151, 0.30]}
+ },
+ "panelB_pin10": {
+  "stock_and_date_FE": {"nobs": 3111, "oir": [-0.0009, -0.01], "mm_long": [-0.0001, -0.00], "oir_mmlong": [0.0098, 0.19]},
+  "date_FE": {"nobs": 3111, "oir": [0.0220, 1.04], "mm_long": [0.0094, 0.48], "oir_mmlong": [-0.0123, -0.39]}
+ },
+ "note": "[coefficient, t-stat]; t-statistics clustered by stock and date"
+}

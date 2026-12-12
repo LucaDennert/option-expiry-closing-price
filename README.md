@@ -16,6 +16,10 @@ normal dollar volume and compares stocks on the same day (stock and date fixed e
 - Where open interest at the strike was built in the week before expiration while implied volatility rose
   (a proxy for end-user buying, i.e. dealers short gamma), the gradient turns negative (-7.0 pp relative to
   expirations without new open interest, t = -3.8).
+- Signed volume from the Cboe Open-Close Volume Summary (C1, July-December 2022) does not confirm that proxy:
+  customers were net opening buyers at the strike in 48% of the expirations it classifies as end-user buying
+  and in 52% of those it classifies as selling. Market makers were net long at the strike in 58% of
+  expirations. Six months are too few for the pinning test itself.
 - Among optionable stocks, high expiring gamma makes the closing move 0.4-0.9 bp smaller. Having options
   expire has no effect on its own once size and liquidity are controlled for.
 - Closing moves reverse overnight by 43-58% on all types of day, with no extra reversal on expiration days.
@@ -31,22 +35,29 @@ code/
   02_build_expiries.py     open interest by strike, Black-Scholes gamma, max-OI strike per expiration
   03_build_panel.py        stock-day panel: closing-move proxy, overnight return, gamma intensity
   04_checks.py             data checks (Appendix B)
-  05_analysis.py           first-pass results (Tables 1, 2, 6, 7) and data for Figure 1
+  05_analysis.py           first-pass results (Tables 1, 2, 7, 8) and data for Figure 1
   06_proxy_validation.py   CRSP closing quotes vs TAQ, 13 Feb 2009 (Appendix A)
   07_figure.py             Figure 1
   08_robustness.py         pinning with starting-distance controls and OI-based placebo gradient (Table 3),
-                           size/liquidity checks (Table 5), total reversal slopes with CIs
-  08b_liquidity.py         Table 5, columns with date x liquidity-decile effects among optionable stocks
+                           size/liquidity checks (Table 6), total reversal slopes with CIs
+  08b_liquidity.py         Table 6, columns with date x liquidity-decile effects among optionable stocks
   09_extract_demand.py     open interest and implied volatility at K* in the 10 days before expiration;
                            share of expiring open interest in adjusted contracts
   10_demand_tests.py       demand-proxy test (Table 4), adjusted-contract and index-event exclusions
+  11a_export_keys.py       expiring stock-days of Jul-Dec 2022 with their max-OI strikes (for the Cboe check)
+  11_cboe_openclose.py     local processing of the Cboe Open-Close Volume Summary (C1, 1-minute files):
+                           market makers' net position and customers' opening flow at K*
+  11b_cboe_tests.py        Cboe check of the demand proxy and of pinning by dealer position (Table 5)
 results/                   estimation output (aggregate statistics only)
 paper/                     LaTeX source, bibliography, figure and compiled PDF
 ```
 
 ## Replication
 
-1. Run `code/01_extract.py` to `code/05_analysis.py`, then `08_robustness.py`, `08b_liquidity.py`, `09_extract_demand.py` and `10_demand_tests.py`, on the WRDS cloud (they read and write `~/essay_data/`).
+1. Run `code/01_extract.py` to `code/05_analysis.py`, then `08_robustness.py`, `08b_liquidity.py`, `09_extract_demand.py`, `10_demand_tests.py` and `11a_export_keys.py`, on the WRDS cloud (they read and write `~/essay_data/`).
+   For Table 5, download the Cboe Open-Close Volume Summary (C1, 1-minute, Jul-Dec 2022) from Cboe DataShop,
+   run `11_cboe_openclose.py` locally with the keys from step 11a, copy `codes.txt` to `~/essay_data/cboe/`
+   and run `11b_cboe_tests.py` on WRDS.
    Step 1 takes about one hour; the rest a few minutes.
 2. Copy `~/essay_data/results/*` into `results/`, then run `python code/07_figure.py`.
 3. Compile the paper: `cd paper && latexmk -pdf main.tex`.
@@ -56,5 +67,6 @@ with access to CRSP and OptionMetrics.
 
 ## Data
 
-CRSP, OptionMetrics and TAQ data are licensed through WRDS and are **not** included in this repository.
+CRSP, OptionMetrics and TAQ data are licensed through WRDS, and the Cboe Open-Close data through Cboe
+DataShop; none of them is included in this repository.
 Only code and aggregate results are shared.
