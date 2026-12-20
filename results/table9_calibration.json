@@ -1,0 +1,17 @@
+{
+ "plan": "results/calibration_plan.md",
+ "calibration_sample": "expiring stock-days Jul-Dec 2022 matched to Cboe Open-Close (C1) with non-zero customer opening volume at K* over E-5..E-1; target = customers net opening buyers",
+ "calibration": {
+  "a_oi_built":            {"n": 2282, "balanced_accuracy": 0.5507, "tpr": 0.7693, "tnr": 0.3322, "share_predicted_buy": 0.7174},
+  "b_oi_built_iv_up":      {"n": 2261, "balanced_accuracy": 0.4998, "tpr": 0.0418, "tnr": 0.9578, "share_predicted_buy": 0.0420},
+  "c_oi_built_call_tilt":  {"n": 2282, "balanced_accuracy": 0.5300, "tpr": 0.4829, "tnr": 0.5771, "share_predicted_buy": 0.4522},
+  "d_near_strike_iv_up":   {"n": 2280, "balanced_accuracy": 0.4970, "tpr": 0.0548, "tnr": 0.9392, "share_predicted_buy": 0.0579}
+ },
+ "chosen": "a_oi_built",
+ "note_run1": "first run evaluated (a)-(c) only, because of the bug in (d) described in the plan; it chose (a) with the same test results",
+ "test_2016_2025_excl_2022H2": {
+  "pin25": {"nobs": 80265, "oir": [0.0338, 4.83], "signal": [0.0052, 0.87], "oir_x_signal": [-0.0213, -1.99]},
+  "pin10": {"nobs": 80265, "oir": [0.0306, 5.77], "signal": [0.0085, 2.11], "oir_x_signal": [-0.0191, -2.50]},
+  "note": "[coefficient, t-stat]; expiring stock-days, distance x volatility, stock and date fixed effects, SE clustered by stock and date"
+ }
+}
