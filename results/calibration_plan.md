@@ -21,3 +21,8 @@ balanced accuracy is chosen. If no candidate exceeds 55%, no proxy is chosen and
 Test (run once, reported whatever the outcome): the specification of Table 4 (expiring stock-days, previous close
 within 2% of K*, distance x volatility, stock and date fixed effects, standard errors clustered by stock and date),
 pin25 and pin10 on OI rank, the chosen signal and their interaction, on 2016 - August 2025 excluding July-December 2022.
+
+Amendment (same day, before the plan's test was reported): in the first run candidate (d) could not be evaluated
+because the implied volatility of the expiring contracts is not reported on the expiration day itself, and the code
+required the path to end on that day. The code was corrected to count back from E-1, and the calibration and the
+test were run again on all four candidates. Both runs are reported in results/table9_calibration.json.
