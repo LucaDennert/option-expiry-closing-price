@@ -1,11 +1,12 @@
-# Option Expirations and the Closing Price
+# Should Options Settle at the Close? Expiration hedging and the design of the closing auction
 
 Essay for **21048 Market Structure and Information-Based Models** (Università Bocconi, a.y. 2026–2027).
 Author: Luca Dennert.
 
-Does delta hedging of expiring equity options distort the closing-auction price? Using CRSP and
-OptionMetrics (2016 – Aug 2025), the essay measures hedging pressure as expiring dollar gamma relative to
-normal dollar volume and compares stocks on the same day (stock and date fixed effects).
+US equity options settle on the closing-auction price. The essay asks whether that is a sound design: a
+Kyle-style batch-auction model shows that what matters is dealers' gamma relative to auction depth and its sign;
+the empirical part tests the model's predictions on CRSP and OptionMetrics (2016 - Aug 2025) and measures the sign
+of dealer positions with Cboe Open-Close signed volume (C1, Jul-Dec 2022).
 
 **Main results**
 
@@ -20,6 +21,10 @@ normal dollar volume and compares stocks on the same day (stock and date fixed e
   customers were net opening buyers at the strike in 48% of the expirations it classifies as end-user buying
   and in 52% of those it classifies as selling. Market makers were net long at the strike in 58% of
   expirations. Six months are too few for the pinning test itself.
+- A proxy chosen on the Cboe data by a rule fixed in advance (`results/calibration_plan.md`), open interest built
+  in the last week, passes the 55% balanced-accuracy threshold narrowly (55.1%); tested once on 2016-2025 excluding
+  Jul-Dec 2022, the pinning gradient is 2.1 pp lower where it signals customer buying (t = -2.0; -1.9 pp, t = -2.5
+  for the 0.10% band).
 - Among optionable stocks, high expiring gamma makes the closing move 0.4-0.9 bp smaller. Having options
   expire has no effect on its own once size and liquidity are controlled for.
 - Closing moves reverse overnight by 43-58% on all types of day, with no extra reversal on expiration days.
@@ -35,19 +40,22 @@ code/
   02_build_expiries.py     open interest by strike, Black-Scholes gamma, max-OI strike per expiration
   03_build_panel.py        stock-day panel: closing-move proxy, overnight return, gamma intensity
   04_checks.py             data checks (Appendix B)
-  05_analysis.py           first-pass results (Tables 1, 2, 7, 8) and data for Figure 1
+  05_analysis.py           first-pass results (Tables 1, 4, 9, 10) and data for Figure 1
   06_proxy_validation.py   CRSP closing quotes vs TAQ, 13 Feb 2009 (Appendix A)
   07_figure.py             Figure 1
-  08_robustness.py         pinning with starting-distance controls and OI-based placebo gradient (Table 3),
-                           size/liquidity checks (Table 6), total reversal slopes with CIs
-  08b_liquidity.py         Table 6, columns with date x liquidity-decile effects among optionable stocks
+  08_robustness.py         pinning with starting-distance controls and OI-based placebo gradient (Table 2),
+                           size/liquidity checks (Table 3), total reversal slopes with CIs
+  08b_liquidity.py         Table 3, columns with date x liquidity-decile effects among optionable stocks
   09_extract_demand.py     open interest and implied volatility at K* in the 10 days before expiration;
                            share of expiring open interest in adjusted contracts
-  10_demand_tests.py       demand-proxy test (Table 4), adjusted-contract and index-event exclusions
+  10_demand_tests.py       demand-proxy test (Table 5), adjusted-contract and index-event exclusions
   11a_export_keys.py       expiring stock-days of Jul-Dec 2022 with their max-OI strikes (for the Cboe check)
   11_cboe_openclose.py     local processing of the Cboe Open-Close Volume Summary (C1, 1-minute files):
                            market makers' net position and customers' opening flow at K*
-  11b_cboe_tests.py        Cboe check of the demand proxy and of pinning by dealer position (Table 5)
+  11b_cboe_tests.py        Cboe check of the demand proxy and of pinning by dealer position (Table 6)
+  12a_extract_near_iv.py   implied volatility of the expiring strikes within 5% of K* (calibration candidate d)
+  12_proxy_calibration.py  calibration of the dealer-position proxy on Cboe signed volume and out-of-sample test
+                           (Table 7; plan fixed in advance in results/calibration_plan.md)
 results/                   estimation output (aggregate statistics only)
 paper/                     LaTeX source, bibliography, figure and compiled PDF
 ```
@@ -55,9 +63,9 @@ paper/                     LaTeX source, bibliography, figure and compiled PDF
 ## Replication
 
 1. Run `code/01_extract.py` to `code/05_analysis.py`, then `08_robustness.py`, `08b_liquidity.py`, `09_extract_demand.py`, `10_demand_tests.py` and `11a_export_keys.py`, on the WRDS cloud (they read and write `~/essay_data/`).
-   For Table 5, download the Cboe Open-Close Volume Summary (C1, 1-minute, Jul-Dec 2022) from Cboe DataShop,
+   For Tables 6-7, download the Cboe Open-Close Volume Summary (C1, 1-minute, Jul-Dec 2022) from Cboe DataShop,
    run `11_cboe_openclose.py` locally with the keys from step 11a, copy `codes.txt` to `~/essay_data/cboe/`
-   and run `11b_cboe_tests.py` on WRDS.
+   and run `11b_cboe_tests.py`, `12a_extract_near_iv.py` and `12_proxy_calibration.py` on WRDS.
    Step 1 takes about one hour; the rest a few minutes.
 2. Copy `~/essay_data/results/*` into `results/`, then run `python code/07_figure.py`.
 3. Compile the paper: `cd paper && latexmk -pdf main.tex`.
