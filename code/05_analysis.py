@@ -1,4 +1,4 @@
-"""Step 5 - Estimation (Tables 1-5 and Figure 1).
+"""Step 5 - First-pass estimation (Tables 1, 11 and 13 of the paper) and data for Figure 1.
 
 Sample: CRSP common stocks, Jan 2016 - 29 Aug 2025, previous close > $5.
 All regressions: stock and date fixed effects, SEs clustered by stock and date (linearmodels.PanelOLS).

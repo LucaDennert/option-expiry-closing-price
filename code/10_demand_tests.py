@@ -178,15 +178,20 @@ Dm = Dm.merge(iv_beg, on=["secid", "exdate"], how="left").merge(adjk, on=["secid
 Dm = Dm.merge(A, on=["secid", "exdate"], how="left")
 Dm["d_oi"] = (Dm.oi_end - Dm.oi_beg) / Dm.oi_end          # share of final OI added in the last week
 Dm["d_iv"] = Dm.iv_end - Dm.iv_beg
-Dm["d_iv_rel"] = Dm.d_iv - Dm.groupby("exdate").d_iv.transform("median")  # net of the market-wide change
+Dm["d_iv_rel_all"] = Dm.d_iv - Dm.groupby("exdate").d_iv.transform("median")  # first version: median over all strikes
 Dm["adj_share"] = Dm.oi_adj / Dm.oi_all
 Dm["adj_k"] = Dm.ss_k > 0
 Dm = Dm.merge(lk, on="secid")
 Dm = Dm[(Dm.exdate >= Dm.sdate) & (Dm.exdate <= Dm.edate)].drop_duplicates(["permno", "exdate"])
-Dm = Dm.rename(columns={"exdate": "date"})[["permno", "date", "d_oi", "d_iv", "d_iv_rel", "adj_share", "adj_k",
+Dm = Dm.rename(columns={"exdate": "date"})[["permno", "date", "d_oi", "d_iv", "d_iv_rel_all", "adj_share", "adj_k",
                                               "k_path"]]
 S = S.merge(Dm, on=["permno", "date"], how="left")
-S.loc[S.is_exp & (S.k_path != S.kstar), ["d_oi", "d_iv", "d_iv_rel"]] = np.nan  # same strike as the pinning test
+S.loc[S.is_exp & (S.k_path != S.kstar), ["d_oi", "d_iv", "d_iv_rel_all"]] = np.nan  # same strike as the pinning test
+S.loc[~S.is_exp, "d_iv"] = np.nan
+# change in implied volatility net of the median of the same expiration date IN THE PINNING SAMPLE. In the last week the
+# implied volatility of strikes far from the price rises relative to that of near-the-money strikes, so a median over all
+# strikes (first version) classifies almost every near-the-money expiration as "IV down".
+S["d_iv_rel"] = S.d_iv - S.groupby("date").d_iv.transform("median")
 T = S[S.is_exp].copy()
 res["demand_coverage"] = {"strike_mismatch": int((T.k_path != T.kstar).sum()), "n_treated": int(len(T)), "with_d_oi": int(T.d_oi.notna().sum()),
                           "with_d_iv": int(T.d_iv_rel.notna().sum()),
@@ -217,6 +222,13 @@ for dep in ["pin25", "pin10"]:
 T["d_ivp"] = wins(T.d_iv_rel * 100)
 T["oir_divp"] = T.oir * T["d_ivp"]
 run(res, "D_pin25_continuous", "pin25", ["oir", "d_ivp", "oir_divp"] + DV, T)
+# first version of the implied-volatility signal, reported for comparison
+T["up1"] = (T.d_iv_rel_all > 0).astype(float)
+T["buy1"], T["sell1"] = T.built * T.up1, T.built * (1 - T.up1)
+T["oir_buy1"], T["oir_sell1"] = T.oir * T.buy1, T.oir * T.sell1
+res["demand_groups"].update({"share_iv_up": float(T.iv_up.mean()), "share_iv_up_first_version": float(T.up1.mean())})
+for dep in ["pin25", "pin10"]:
+    run(res, f"D_{dep}_buy_sell_first_version", dep, ["oir", "buy1", "sell1", "oir_buy1", "oir_sell1"] + DV, T)
 
 # ------------------------------------------------------------------ adjusted contracts and index events
 spx = pd.read_parquet(R + "crsp_sp500list.parquet")

@@ -2,11 +2,15 @@
 
 Compares CRSP closing bid/ask with TAQ quotes on 13 February 2009, the only day of millisecond TAQ
 available in the WRDS sample libraries (taqmsamp). time_m is seconds after midnight; 57600 = 16:00.
+Output: ~/essay_data/results/table12_taq.json (Table 10 of the paper)
 """
+import json
+import os
+
 import pandas as pd
 import wrds
 
-db = wrds.Connection()
+db = wrds.Connection(wrds_username=os.environ.get("WRDS_USERNAME"))
 
 pre = db.raw_sql("""select distinct on (sym_root) sym_root, best_bid, best_ask from taqmsamp.nbbom_20090213
                     where sym_suffix is null and time_m < 57600 and best_bid > 0 and best_ask > 0
@@ -39,3 +43,9 @@ print("quotes differ:", d.groupby("primaryexch")[["nbbo_pre", "nbbo_first_post"]
 n = cr[cr.primaryexch == "N"].merge(nyse, left_on="ticker", right_on="sym_root")
 n = n[n.dlybid > 0]
 print("NYSE: equal to last NYSE quote before 16:00:", eq(n.dlybid, n.bid, n.dlyask, n.ask).mean().round(3), len(n))
+
+q = ["nbbo_pre", "nbbo_first_post", "nbbo_post"]
+out = {"all": {e: {"n": int(len(g)), **{c: float(g[c].mean()) for c in q}} for e, g in m.groupby("primaryexch")},
+       "quotes_differ": {e: {"n": int(len(g)), **{c: float(g[c].mean()) for c in q[:2]}} for e, g in d.groupby("primaryexch")},
+       "nyse_last_primary_quote": {"n": int(len(n)), "share": float(eq(n.dlybid, n.bid, n.dlyask, n.ask).mean())}}
+json.dump(out, open(os.path.expanduser("~/essay_data/results/table12_taq.json"), "w"), indent=1)

@@ -44,13 +44,13 @@ n_end = N[N.pos == 1][["secid", "exdate", "iv_near"]].rename(columns={"iv_near":
 n_beg = N[N.pos == 6][["secid", "exdate", "iv_near"]].rename(columns={"iv_near": "ivn_beg"})
 NN = n_end.merge(n_beg, on=["secid", "exdate"])
 NN["d_ivn"] = NN.ivn_end - NN.ivn_beg
-NN["d_ivn_rel"] = NN.d_ivn - NN.groupby("exdate").d_ivn.transform("median")
 
 # attach (c) and (d) to the treated stock-days through the OptionMetrics-CRSP link
-E = CC.merge(NN[["secid", "exdate", "d_ivn_rel"]], on=["secid", "exdate"], how="outer").merge(lk, on="secid")
+E = CC.merge(NN[["secid", "exdate", "d_ivn"]], on=["secid", "exdate"], how="outer").merge(lk, on="secid")
 E = E[(E.exdate >= E.sdate) & (E.exdate <= E.edate)].drop_duplicates(["permno", "exdate"])
-E = E.rename(columns={"exdate": "date"})[["permno", "date", "call_tilt", "d_ivn_rel"]]
+E = E.rename(columns={"exdate": "date"})[["permno", "date", "call_tilt", "d_ivn"]]
 T = S[S.is_exp].merge(E, on=["permno", "date"], how="left")
+T["d_ivn_rel"] = T.d_ivn - T.groupby("date").d_ivn.transform("median")  # median of the pinning sample, as for (b)
 T["built"] = (T.d_oi > 0.10).astype(float)
 T["sig_a"] = T.built
 T["sig_b"] = T.built * (T.d_iv_rel > 0).astype(float)
@@ -75,6 +75,13 @@ XT = XT.join(dec)
 XT["cq"] = (XT.v % 6) // 2 - 1
 cal = XT[XT.v.notna() & (XT.cq != 0)][["permno", "date", "cq"]].merge(T, on=["permno", "date"])
 cal["cust_buy"] = (cal.cq > 0).astype(float)
+rng = np.random.default_rng(21048)
+
+
+def bacc(s, y, w):
+    return (np.sum(w * y * s) / np.sum(w * y) + 1 - np.sum(w * (1 - y) * s) / np.sum(w * (1 - y))) / 2
+
+
 ba = {}
 for s in ["sig_a", "sig_b", "sig_c", "sig_d"]:
     d = cal[cal[s].notna()]
@@ -82,6 +89,11 @@ for s in ["sig_a", "sig_b", "sig_c", "sig_d"]:
     tnr = 1 - d[d.cust_buy == 0][s].mean()
     ba[s] = {"n": int(len(d)), "balanced_accuracy": float((tpr + tnr) / 2), "tpr": float(tpr), "tnr": float(tnr),
              "share_predicted_buy": float(d[s].mean())}
+    # standard error by bootstrap over stocks: 1,000 draws of whole stocks with replacement
+    st = pd.factorize(d.permno)[0]
+    sv, yv, m = d[s].values, d.cust_buy.values, st.max() + 1
+    bs = [bacc(sv, yv, np.bincount(rng.integers(0, m, m), minlength=m)[st]) for _ in range(1000)]
+    ba[s]["se_bootstrap"] = float(np.std(bs, ddof=1))
 out["calibration"] = ba
 best = max(ba, key=lambda s: ba[s]["balanced_accuracy"])
 out["chosen"] = best if ba[best]["balanced_accuracy"] > 0.55 else None
