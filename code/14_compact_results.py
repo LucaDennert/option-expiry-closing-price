@@ -1,6 +1,6 @@
 """Step 14 - Compact the estimation output for the repository.
 
-Drops the coefficients of the distance x volatility dummies and rounds to six significant digits. The files in results/
+Drops the coefficients of the distance x volatility dummies and rounds to four significant digits. The files in results/
 are the output of this step.
 """
 import glob
@@ -15,7 +15,7 @@ def clean(x):
         return {k: clean(v) for k, v in x.items() if not k.startswith("dv_") and k != "cov"}
     if isinstance(x, list):
         return [clean(v) for v in x]
-    return float(f"{x:.6g}") if isinstance(x, float) else x
+    return float(f"{x:.4g}") if isinstance(x, float) else x
 
 
 for f in glob.glob(OUT + "*.json"):

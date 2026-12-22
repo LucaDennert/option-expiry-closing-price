@@ -1,17 +1,63 @@
 {
- "plan": "results/calibration_plan.md",
- "calibration_sample": "expiring stock-days Jul-Dec 2022 matched to Cboe Open-Close (C1) with non-zero customer opening volume at K* over E-5..E-1; target = customers net opening buyers",
  "calibration": {
-  "a_oi_built":            {"n": 2282, "balanced_accuracy": 0.5507, "tpr": 0.7693, "tnr": 0.3322, "share_predicted_buy": 0.7174},
-  "b_oi_built_iv_up":      {"n": 2261, "balanced_accuracy": 0.4998, "tpr": 0.0418, "tnr": 0.9578, "share_predicted_buy": 0.0420},
-  "c_oi_built_call_tilt":  {"n": 2282, "balanced_accuracy": 0.5300, "tpr": 0.4829, "tnr": 0.5771, "share_predicted_buy": 0.4522},
-  "d_near_strike_iv_up":   {"n": 2280, "balanced_accuracy": 0.4970, "tpr": 0.0548, "tnr": 0.9392, "share_predicted_buy": 0.0579}
+  "sig_a": {
+   "n": 2284,
+   "balanced_accuracy": 0.5507,
+   "tpr": 0.7695,
+   "tnr": 0.3319,
+   "share_predicted_buy": 0.7176
+  },
+  "sig_b": {
+   "n": 2263,
+   "balanced_accuracy": 0.4993,
+   "tpr": 0.04083,
+   "tnr": 0.9578,
+   "share_predicted_buy": 0.04154
+  },
+  "sig_c": {
+   "n": 2284,
+   "balanced_accuracy": 0.5291,
+   "tpr": 0.4825,
+   "tnr": 0.5757,
+   "share_predicted_buy": 0.4527
+  },
+  "sig_d": {
+   "n": 2270,
+   "balanced_accuracy": 0.493,
+   "tpr": 0.05888,
+   "tnr": 0.9271,
+   "share_predicted_buy": 0.06608
+  }
  },
- "chosen": "a_oi_built",
- "note_run1": "first run evaluated (a)-(c) only, because of the bug in (d) described in the plan; it chose (a) with the same test results",
- "test_2016_2025_excl_2022H2": {
-  "pin25": {"nobs": 80265, "oir": [0.0338, 4.83], "signal": [0.0052, 0.87], "oir_x_signal": [-0.0213, -1.99]},
-  "pin10": {"nobs": 80265, "oir": [0.0306, 5.77], "signal": [0.0085, 2.11], "oir_x_signal": [-0.0191, -2.50]},
-  "note": "[coefficient, t-stat]; expiring stock-days, distance x volatility, stock and date fixed effects, SE clustered by stock and date"
+ "chosen": "sig_a",
+ "test_sample": {
+  "n": 80369,
+  "share_signal": 0.5415
+ },
+ "test_pin25": {
+  "nobs": 80369,
+  "params": {
+   "oir": 0.03379,
+   "sig": 0.005611,
+   "oir_sig": -0.02151
+  },
+  "t": {
+   "oir": 4.845,
+   "sig": 0.949,
+   "oir_sig": -2.037
+  }
+ },
+ "test_pin10": {
+  "nobs": 80369,
+  "params": {
+   "oir": 0.03046,
+   "sig": 0.008406,
+   "oir_sig": -0.01862
+  },
+  "t": {
+   "oir": 5.748,
+   "sig": 2.085,
+   "oir_sig": -2.436
+  }
  }
 }

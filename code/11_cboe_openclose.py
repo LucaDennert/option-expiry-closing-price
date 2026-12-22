@@ -45,12 +45,12 @@ for f in sorted(glob.glob(ROOT + "/daily/*.csv.gz")):
 D = pd.concat(out, ignore_index=True)
 D["date"] = pd.to_datetime(D.date)
 D["expd"] = pd.to_datetime(D.exp.astype(str))
-days = np.array(sorted(D.date.unique()))
+days = np.unique(D.date.values)
 cal = pd.bdate_range("2022-07-01", "2022-12-30").difference(
     pd.to_datetime(["2022-07-04", "2022-09-05", "2022-11-24", "2022-12-26"]))
 missing = cal.difference(pd.DatetimeIndex(days))
 assert len(missing) == 0, f"missing daily files: {list(missing.date)}"
-D["td"] = np.searchsorted(days, D.expd.values) - D.date.map({d: i for i, d in enumerate(days)}).values
+D["td"] = np.searchsorted(days, D.expd.values) - np.searchsorted(days, D.date.values)
 
 # 2. per series
 D["cust_open_net"] = (D.cu_open_buy + D.pc_open_buy) - (D.cu_open_sell + D.pc_open_sell)

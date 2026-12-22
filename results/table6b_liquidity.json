@@ -1,35 +1,51 @@
 {
  "B_optionable_date_x_liquidity": {
-  "nobs": 1235409,
+  "nobs": 1218895,
   "params": {
-   "expx": -0.0858,
-   "exp_gir": -0.3909
+   "expx": -0.2011,
+   "exp_gir": -0.1625,
+   "lmcap": -0.883,
+   "ladv": -0.9697,
+   "hs_bp": 0.3982,
+   "vol20": 23.46
   },
   "t": {
-   "expx": -1.25,
-   "exp_gir": -4.15
+   "expx": -2.865,
+   "exp_gir": -1.923,
+   "lmcap": -8.595,
+   "ladv": -3.691,
+   "hs_bp": 7.404,
+   "vol20": 7.199
   }
  },
  "B_optionable_date_x_liquidity_nocontrols": {
-  "nobs": 1235483,
+  "nobs": 1218968,
   "params": {
-   "expx": -0.078,
-   "exp_gir": -1.3414
+   "expx": -0.3159,
+   "exp_gir": -0.8878
   },
   "t": {
-   "expx": -0.86,
-   "exp_gir": -12.13
+   "expx": -3.38,
+   "exp_gir": -8.874
   }
  },
  "B_optionable_date_x_liqdec_within_optionable": {
-  "nobs": 1235409,
+  "nobs": 1218895,
   "params": {
-   "expx": -0.0875,
-   "exp_gir": -0.4014
+   "expx": -0.2225,
+   "exp_gir": -0.1525,
+   "lmcap": -0.7555,
+   "ladv": -2.275,
+   "hs_bp": 0.4047,
+   "vol20": 24.73
   },
   "t": {
-   "expx": -1.22,
-   "exp_gir": -4.12
+   "expx": -3.016,
+   "exp_gir": -1.768,
+   "lmcap": -8.27,
+   "ladv": -3.922,
+   "hs_bp": 7.844,
+   "vol20": 7.061
   }
  }
 }
