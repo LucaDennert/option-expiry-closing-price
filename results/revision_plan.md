@@ -64,3 +64,8 @@ A second outside reading of the essay raised further points. What will be done:
 4. **Calibration**: standard errors of balanced accuracy, by bootstrap over stocks (1,000 draws).
 5. **Counts quoted in the text** and the TAQ comparison are saved in results/.
 6. **Model**: the linear approximation of the option's delta is replaced by the bounded delta at expiration.
+
+Added after seeing item 2: on optionable stocks the closing move reverses more on expiration days, the opposite of what
+the full sample gave. Expiring stocks are more liquid than the others, and reversal depends on liquidity, so one check is
+added before drawing a conclusion: the slope of the closing move is allowed to differ by liquidity decile, and then also on
+third Fridays (`17_reversal_checks.py`). All versions are reported in results/.

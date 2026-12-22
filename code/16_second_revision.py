@@ -43,7 +43,7 @@ out["counts"] = {"stock_days_all": int(len(A)), "stocks_all": int(A.permno.nuniq
                  "gamma_intensity_median_pct": float(e.gam_int.median() * 100),
                  "gamma_intensity_p90_pct": float(e.gam_int.quantile(.9) * 100),
                  "cboe_window_expirations": int((S.is_exp & S.date.between("2022-07-01", "2022-12-30")).sum()),
-                 "placebo_pin25_with_early_closes": None, "placebo_pin25": res["pin_base_rates"]["placebo_pin25"]}
+                 "placebo_pin25": res["pin_base_rates"]["placebo_pin25"]}
 print(json.dumps(out["counts"]), flush=True)
 
 # ------------------------------------------------------------------ A. reversals
