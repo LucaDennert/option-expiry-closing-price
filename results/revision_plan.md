@@ -37,3 +37,12 @@ The earlier estimates remain in the history of this repository.
 The proxy calibration and its test are re-run on the corrected data with the same rule. Because open-interest building had
 already been used on the 2016-2025 sample before the calibration, and because the data are now revised, the result is
 exploratory and is described as such.
+
+## Addendum, 22 December 2026: pinning by liquidity
+
+Added after the revised estimates above were known, and written before this split was computed. The pinning sample is
+divided within each date into three equal groups by 20-day average dollar volume (measured before the day). The main
+open-interest specification is estimated in each group, with the open-interest rank of the full sample, for the closing
+price and the closing midpoint (0.25% and 0.10% bands). The difference between the top and the bottom group is tested in
+a pooled regression in which the three terms of interest are interacted with the group. All groups are reported, with the
+number of expiring and placebo stock-days in each. No other split is tried.
