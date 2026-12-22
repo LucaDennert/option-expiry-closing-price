@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent US equity options are exercised by reference to the closing-auction price, so the hedging of expiring options sends order flow into the price that decides their exercise. I ask whether this is a sound design. In a reduced-form auction model based on \citet{Kyle1985}, a dealer who is long expiring options pulls the price towards the strike, because the options' delta converges at expiration, and more so when gamma is large relative to market depth; a short dealer pushes it away and can make the auction fragile. Using 7.6 million stock-days from 2016 to 2025, I find clear pinning: controlling for how far each stock starts from the strike with the largest expiring open interest, the probability of closing within 0.25\% of it rises with open interest 3.6 percentage points more steeply ($t=6.1$) than for a strike that does not expire. About nine tenths of this gradient is already present at the closing midpoint; the step from the midpoint to the closing price adds 0.4 points ($t=1.4$). Closing moves are slightly smaller on expiration days and reverse overnight no more than on other days, but their relation with gamma disappears once implied volatility is controlled for. The sign of dealer positions, which decides between the benign and the fragile case, cannot be read from public data: six months of signed Cboe volume do not support an implied-volatility proxy, and the best alternative is barely better than chance. The evidence gives no reason to move settlement away from the closing auction, and it suggests that changing the auction alone would not remove pinning. What is missing for a stronger conclusion is information on who holds the options.
+\noindent US equity options are exercised by reference to the closing-auction price, so the hedging of expiring options sends order flow into the price that decides their exercise. Is this a sound design? In a reduced-form auction model based on \citet{Kyle1985}, a dealer who is long expiring options makes the auction clear at the strike when it would otherwise clear nearby; with a short dealer the auction has two possible prices, one on each side of the strike. In 7.6 million stock-days from 2016 to 2025, the probability of closing within 0.25\% of the strike with the largest open interest rises with that open interest 3.6 percentage points more steeply when the options expire than when they do not ($t=6.1$), and 1.9 points more steeply ($t=2.6$) where the two groups have comparable open interest. Most of this is visible before the auction clears. Closing moves are not larger on expiration days; they reverse slightly more overnight, mainly on the quarterly dates on which index futures also expire. Two things cannot be concluded. The data do not show what a different auction would do, and they do not reveal whether dealers are long or short: signals built from prices and open interest fail, or barely pass, a check against six months of signed volume.
 \end{abstract}
 
 \section{Introduction}
@@ -37,15 +37,15 @@ The price of the closing auction decides which expiring US equity options are ex
 
 The question belongs to the regulatory debate on closing auctions. The closing price is the benchmark for fund valuations and index levels, and its quality depends on whether the auction prices uninformed flow without being moved by it \citep{ComertonFordeRindi2022}. Settlement designs differ across markets for exactly this reason. Monthly S\&P~500 options settle on a special opening quotation rather than the close; Eurex settles its STOXX index options on the average of the index between 11:50 and 12:00 CET rather than on any single auction, while it settles a newer end-of-day product on the closing auction \citep{Eurex2025}. US single-stock options use the closing auction with no averaging. Which of these choices is preferable depends on how hedging flow interacts with the auction, and that is an empirical and a theoretical question.
 
-The essay answers it in three steps. Section~\ref{sec:model} develops a reduced-form auction model based on the pricing rule of \citet{Kyle1985}, in which a dealer submits a price-contingent hedging order. The model separates two things that are often confused. Gamma hedging alone slows price changes, but it has no reason to pull the price towards the strike. The pull comes from the convergence of the option's delta at expiration, so it is specific to expiring contracts. Its strength depends on the dealer's gamma relative to market depth, and its direction on whether the dealer is long or short. When the dealer is long, the distortion is a pinning effect that does not destabilise the price. When the dealer is short, the same mechanism amplifies order flow, and if gamma is large relative to depth the auction has no stable clearing price.
+The essay answers it in three steps. Section~\ref{sec:model} develops a reduced-form auction model based on the pricing rule of \citet{Kyle1985}, in which a dealer submits a price-contingent hedging order. The model separates two things that are often confused. Gamma hedging alone slows price changes, but it has no reason to pull the price towards the strike. The pull comes from the convergence of the option's delta at expiration, so it is specific to expiring contracts. Its strength depends on the size of the hedged position relative to market depth, and its direction on whether the dealer is long or short. When the dealer is long, the auction clears at the strike whenever the undistorted price is close enough to it. When the dealer is short, the auction has two possible prices near the strike, one on each side, and small orders can move the close from one to the other.
 
-Section~\ref{sec:results} takes the predictions to 7.6 million stock-days of US common stocks from 2016 to 2025, using expiring open interest from OptionMetrics. The first prediction finds clear support. Controlling for how far each stock starts from the strike with the largest expiring open interest, the probability of closing within 0.25\% of it rises with open interest, and the gradient is 3.6 percentage points steeper ($t=6.1$) than for a strike of the next expiration, whose own gradient is negative. The timing matters for the question of this essay: 3.2 of the 3.6 points are already there at the closing midpoint, and the step from the midpoint to the closing price adds an insignificant 0.4. The second prediction finds little support. Closing moves are about 0.3~bp smaller when options expire, but the relation with gamma intensity, the dollar gamma of the expiring options relative to the stock's normal volume, disappears once implied volatility is controlled for. On the third, expiration-day closing moves reverse overnight no more than those of other days.
+Section~\ref{sec:results} takes the predictions to 7.6 million stock-days of US common stocks from 2016 to 2025, using expiring open interest from OptionMetrics. The first prediction finds clear support. Controlling for how far each stock starts from the strike with the largest expiring open interest, the probability of closing within 0.25\% of it rises with open interest, and the gradient is 3.6 percentage points steeper ($t=6.1$) than for a strike of the next expiration. The size of the effect is less certain than its sign: part of the 3.6 points comes from a negative gradient at the comparison strike, which the model does not explain, and where the two groups have comparable open interest the difference is 1.9 points ($t=2.6$). Of the 3.6 points, 3.2 are visible at the closing midpoint, before the auction clears. The second prediction finds little support. Closing moves are about 0.3~bp smaller when options expire, but the relation with gamma intensity, the dollar gamma of the expiring options relative to the stock's normal volume, disappears once implied volatility is controlled for. On the third, closing moves reverse slightly more on expiration days (47\% against 41\% among optionable stocks), but the difference comes from the third Fridays, above all the quarterly ones, when index futures expire at the same time.
 
-The model also says that the sign of the dealers' gamma decides whether the design is innocuous or fragile, so Section~\ref{sec:sign} asks whether that sign can be recovered from available data. A price-based proxy, open interest built while implied volatility rises, suggests that pinning disappears where end users bought the options. Six months of signed option volume from the Cboe Open-Close data do not support this reading: the proxy predicts the direction of customer demand no better than chance. The best of four alternatives, open interest built in the last week, reaches a balanced accuracy of 55\%, against 50\% for a coin toss. The sign of dealer gamma is, for practical purposes, not observable from public data.
+The model also says that the sign of the dealers' position decides whether the design is innocuous or fragile, so Section~\ref{sec:sign} asks whether that sign can be recovered from available data. A price-based proxy, open interest built while implied volatility rises, suggests that pinning disappears where end users bought the options. Six months of signed option volume from one exchange do not support this reading: the proxy predicts the direction of customer demand hardly better than chance. The best of four candidates, open interest built in the last week, reaches a balanced accuracy of 55\%, against 50\% for a coin toss. With these data the sign of dealer positions cannot be recovered from prices and open interest.
 
-Section~\ref{sec:policy} draws the design implications and separates what the data show from what only the model says. The data give no reason to move settlement away from the closing auction. They also suggest that changing the auction would not remove pinning, because most of it forms before the auction. What would allow a stronger conclusion is information on who holds the options, which today is sold exchange by exchange.
+Section~\ref{sec:policy} draws the design implications and separates what the data show from what only the model says. The data give no clear reason to move settlement away from the closing auction. They show that most of the pinning is visible before the auction clears, which is not the same as knowing what would happen under a different auction. What would allow a stronger conclusion is information on who holds the options, which today is sold exchange by exchange.
 
-\paragraph{Related literature.} \citet{AvellanedaLipkin2003} model pinning by long-gamma hedgers, and \citet{NiPearsonPoteshman2005} document it for US stocks in 1996--2002; this essay finds it in 2016--2025, with an open-interest measure that is free of the mechanical link between gamma and distance, and asks how much of it arises in the closing auction. \citet{GolezJackwerth2012} show that the direction of the effect depends on dealers' net gamma, which motivates the attention to its sign. \citet{GarleanuPedersenPoteshman2009} show that end-user demand moves option prices, the idea behind the price-based proxy that the Cboe data do not support. \citet{BaltussenTersteggeWhelan2024} find large and reverting price pressure at the special opening quotation used to settle SPX derivatives, so moving settlement to the open does not remove expiration pressure. \citet{Adams0DTE} find that zero-day index options dampen volatility through market makers' hedging. \citet{ComertonFordeRindi2022}, \citet{BogousslavskyMuravyev2023} and \citet{HuMurphy2026} study what the closing auction does to prices; this essay applies their discovery-versus-dislocation question to the flow that expiring options bring to the auction.
+\paragraph{Related literature.} \citet{AvellanedaLipkin2003} model pinning by long-gamma hedgers, and \citet{NiPearsonPoteshman2005} document it for US stocks in 1996--2002, attributing it both to market makers' hedging and to manipulation by proprietary traders; this essay finds it in 2016--2025, with an open-interest measure that is free of the mechanical link between gamma and distance, and asks how much of it arises in the closing auction. \citet{GolezJackwerth2012} show that the direction of the effect depends on dealers' net gamma, which motivates the attention to its sign. \citet{GarleanuPedersenPoteshman2009} show that end-user demand moves option prices, the idea behind the price-based proxy that the Cboe data do not support. \citet{BaltussenTersteggeWhelan2024} find large and reverting price pressure at the special opening quotation used to settle SPX derivatives, so moving settlement to the open does not remove expiration pressure. \citet{Adams0DTE} find that zero-day index options dampen volatility through market makers' hedging. \citet{ComertonFordeRindi2022}, \citet{BogousslavskyMuravyev2023} and \citet{HuMurphy2026} study what the closing auction does to prices; this essay applies their discovery-versus-dislocation question to the flow that expiring options bring to the auction.
 
 \section{Institutional background}
 
@@ -70,39 +70,46 @@ p = \mu + \lambda\,\omega,
 \end{equation}
 where $\mu$ is the expected value of the stock given public information, $\omega$ is the net order flow that reaches the auction and $\lambda>0$ is the price impact of order flow, the inverse of the auction's depth. In Kyle's model this rule comes out of competitive suppliers who cannot tell informed from uninformed orders. Here it is taken as given: the model is a reduced form in which $\lambda$ is a parameter, not an equilibrium object, and the design implications below are conditional on this. Order flow has two parts. The first, $z$, collects informed and liquidity-driven orders and has mean zero and variance $\sigma_z^2$. The second, $h$, is the hedging order of a dealer who holds options with strike $K$ that expire at the close.
 
-\paragraph{The hedging order.} Suppose the dealer is net long $N$ calls (puts give the same result by put--call parity) and last hedged at the price $p_0$. In the Black--Scholes approximation, near the strike, the delta of one option is about $\tfrac12+\phi(0)\,(p-K)/s$, where $\phi$ is the normal density and $s=K\sigma\sqrt{\tau}$ is the standard deviation of the price over the remaining life $\tau$. Let $s_0$ be its value at the last hedge and $s_c<s_0$ its value at the close. The dealer sells the change in delta, so
+\paragraph{The hedging order.} Suppose the dealer is net long calls on $N$ shares (puts give the same result by put--call parity) and is therefore short $N\Delta_0$ shares, where $\Delta_0\in(0,1)$ is the delta of the options when the hedge was last adjusted. In the Black--Scholes approximation the delta at price $p$ is about $\Phi\big((p-K)/s\big)$, where $\Phi$ is the normal distribution function and $s=K\sigma\sqrt{\tau}$ is the standard deviation of the price over the remaining life $\tau$. In the auction the dealer trades the change in delta,
 \begin{equation}
-h(p) = -\Gamma\,(p-K) + \Gamma_0\,(p_0-K) = -\Gamma\,(p-a), \qquad a = (1-\rho)\,K+\rho\,p_0,
+h(p) = -N\left[\Phi\!\left(\frac{p-K}{s_c}\right)-\Delta_0\right],
 \label{eq:hedge}
 \end{equation}
-where $\Gamma=N\phi(0)/s_c$ and $\Gamma_0=N\phi(0)/s_0$ are the position's gamma (in shares per dollar) at the close and at the last hedge, and $\rho=\Gamma_0/\Gamma=s_c/s_0$. The order changes sign at the anchor $a$. Two forces determine it. Holding time to expiry fixed ($\rho=1$), the dealer reacts only to the price change since the last hedge, and the anchor is $p_0$: this is ordinary gamma hedging, which slows price changes but has nothing to do with the strike. The strike enters because time passes. As expiry approaches, the delta of an option converges to one above the strike and to zero below it, $\rho$ falls towards zero, and the anchor moves to $K$. The pull towards the strike is therefore a property of the last hours of an expiring contract, the mechanism of \citet{AvellanedaLipkin2003}, and not of gamma hedging as such. I use the limit $\rho\to0$ for the predictions and return to $\rho=1$ for the placebo. Because the order depends on the clearing price, the dealer submits it as a price-contingent order (limit-on-close orders, or market-on-close orders sized with the indicative price).
-
-\paragraph{Equilibrium.} Substituting $\omega = z + h(p)$ into~\eqref{eq:kyle} and solving for $p$ gives
+where $s_c$ is the value of $s$ at the close. Two cases must be kept apart. If the option does not expire that day, $s_c$ is close to its value at the last hedge and delta changes only because the price does: near the last hedging price $p_0$ the order is $h\approx-\Gamma(p-p_0)$, with $\Gamma$ the position's gamma. This is ordinary gamma hedging, which slows price changes but has nothing to do with the strike. If the option expires at the close, $s_c$ goes to zero and delta converges to one above the strike and to zero below it:
 \begin{equation}
-p = \frac{\mu + \lambda z + \lambda\Gamma a}{1 + \lambda\Gamma} = (1-\theta)\,\tilde p + \theta a, \qquad \theta = \frac{\lambda\Gamma}{1+\lambda\Gamma},
+h(p) = -N\left[\mathbf{1}\{p>K\}-\Delta_0\right].
+\label{eq:hedgeexp}
+\end{equation}
+The dealer sells $N(1-\Delta_0)$ shares if the price is above the strike and buys $N\Delta_0$ if it is below. The pull towards the strike is therefore a property of the last hours of an expiring contract, the mechanism of \citet{AvellanedaLipkin2003}, and not of gamma hedging as such. It is also bounded: the dealer never trades more than $N$ shares, however far the price is from the strike. Because the order depends on the clearing price, the dealer submits it as a price-contingent order (limit-on-close orders, or market-on-close orders sized with the indicative price).
+
+\paragraph{Long dealer: pinning.} Let $\tilde p=\mu+\lambda z$ be the price the auction would set without the dealer. Substituting $\omega=z+h(p)$ and~\eqref{eq:hedgeexp} into~\eqref{eq:kyle} gives
+\begin{equation}
+p = \begin{cases}
+\tilde p + \lambda N\Delta_0 & \text{if } \tilde p < K-\lambda N\Delta_0,\\
+K & \text{if } K-\lambda N\Delta_0 \le \tilde p \le K+\lambda N(1-\Delta_0),\\
+\tilde p - \lambda N(1-\Delta_0) & \text{if } \tilde p > K+\lambda N(1-\Delta_0).
+\end{cases}
 \label{eq:eq}
 \end{equation}
-where $\tilde p = \mu + \lambda z$ is the price the auction would set without the dealer. The closing price is a weighted average of the undistorted price and the anchor, which is the strike for an expiring contract ($a\to K$), and the weight on the anchor depends only on $\lambda\Gamma$: the dealer's gamma relative to the depth of the auction. This is the quantity that the empirical analysis calls gamma intensity (Section~\ref{sec:design}).
-
-\paragraph{Long gamma ($\Gamma>0$): pinning without instability.} With $0<\theta<1$ and $a=K$ the dealer sells above the strike and buys below it, acting as an additional liquidity supplier. Three predictions follow.
+There is a band of width $\lambda N$ around the strike within which the auction clears at the strike itself, with the dealer's order partly filled. Outside the band the price moves towards the strike by a fixed amount, smaller than $\lambda N$. For example, if the hedge moves the price by \$0.20 ($\lambda N=0.20$), the strike is 100 and $\Delta_0=\tfrac12$, every undistorted price between 99.90 and 100.10 becomes a close at 100, and an undistorted price of 101 becomes 100.90. What matters is $\lambda N$, the size of the hedged position relative to the depth of the auction. Three predictions follow.
 \begin{enumerate}
-\item[\textbf{P1}] \textbf{Pinning.} The distance of the close from the strike is $|p-K| = |\tilde p-K|/(1+\lambda\Gamma)$: closes cluster at the strike, more so when gamma is large relative to depth.
-\item[\textbf{P2}] \textbf{Smaller closing moves.} Whatever the anchor, the variance of the auction's response to non-hedging flow falls from $\lambda^2\sigma_z^2$ to $\lambda^2\sigma_z^2/(1+\lambda\Gamma)^2$, so the closing move is smaller when gamma intensity is high.
-\item[\textbf{P3}] \textbf{Reversal of the hedging component only.} The distortion relative to the undistorted price, $p-\tilde p = \theta\,(K-\tilde p)$, carries no information and should be undone when trading resumes. Because it is proportional to the distance from the strike, it is small on average when stocks start near the strike, and the reversal of the whole closing move need not rise with gamma.
+\item[\textbf{P1}] \textbf{Pinning.} The probability of closing at the strike is the probability that $\tilde p$ falls in the band, and it rises with $\lambda N$.
+\item[\textbf{P2}] \textbf{Smaller closing moves near the strike.} Inside the band the price does not respond to non-hedging flow; outside it the response is full. For stocks that reach the auction near the strike, closing moves are therefore smaller when $\lambda N$ is large.
+\item[\textbf{P3}] \textbf{Reversal of the hedging component only.} The distortion $p-\tilde p$ carries no information and should be undone when trading resumes. It is bounded, between $-\lambda N(1-\Delta_0)$ and $\lambda N\Delta_0$, and can have either sign, so the reversal of the whole closing move need not rise with $\lambda N$.
 \end{enumerate}
-An option that expires at a later date also has gamma and is also hedged, but its delta does not converge during the day: $\rho$ is close to one, the anchor is the last hedging price, and there is no pull towards its strike. This is the logic of the placebo in Section~\ref{sec:design}. It is a placebo for P1, not for P2.
+An option that expires at a later date is also hedged, but its delta does not converge during the day, so there is no step at its strike and no pull towards it. This is the logic of the placebo in Section~\ref{sec:design}. It is a placebo for P1, not for P2.
 
-\paragraph{Short gamma ($\Gamma<0$): amplification and fragility.} A short-gamma dealer buys above the strike and sells below it. With $\lambda\Gamma=-\kappa$, equation~\eqref{eq:eq} becomes $p-K = (\tilde p-K)/(1-\kappa)$: order flow is amplified, closes are pushed away from the strike, and the auction's response to non-hedging flow has variance $\lambda^2\sigma_z^2/(1-\kappa)^2$. As $\kappa$ approaches one the clearing price becomes arbitrarily sensitive to order flow, and for $\kappa\ge1$ the supply and demand schedules no longer cross in a stable way. The same institution that is harmless with long-gamma dealers is fragile with short-gamma dealers, and the switch depends on who holds the options, not on any feature of the auction.
+\paragraph{Short dealer: two prices.} A short dealer trades in the opposite direction, $h(p)=N[\mathbf{1}\{p>K\}-\Delta_0]$: she buys above the strike and sells below it. The auction can then clear above the strike, at $\tilde p+\lambda N(1-\Delta_0)$, or below it, at $\tilde p-\lambda N\Delta_0$. When $\tilde p$ lies between $K-\lambda N(1-\Delta_0)$ and $K+\lambda N\Delta_0$, both are equilibria, and they are $\lambda N$ apart. The auction always has a clearing price; the problem is that near the strike it has two, and which one is realised can depend on the tie-breaking rule or on the indicative price to which orders react. A small change in order flow can then move the close by $\lambda N$ across the strike, and so change which options are exercised. This is the sense in which I call the short case \emph{fragile}: multiple prices and jumps of bounded size, not the absence of a price.\footnote{With the smooth delta of equation~\eqref{eq:hedge} there are three equilibria near the strike, the outer two stable, once $\lambda N\phi(0)/s_c>1$, where $\phi$ is the normal density. As $s_c$ goes to zero this holds for any short position.} The same institution is benign with long dealers and fragile with short ones, and the switch depends on who holds the options, not on any feature of the auction.
 
-\paragraph{Design levers.} These are implications of the model under its assumptions, not results that the data below can test. In the model the settlement mechanism matters only through $\lambda$, the price impact of the hedging order, and through what the market knows about $\Gamma$.
+\paragraph{Design levers.} These are implications of the model under its assumptions, not results that the data below can test. In the model the settlement mechanism matters only through $\lambda$, the price impact of the hedging order, and through what the market knows about $N$.
 \begin{itemize}
-\item \emph{Imbalance disclosure.} If the auction publishes indicative imbalances that let liquidity suppliers recognise part of the hedging order as uninformed, they absorb it at a lower price impact, $\lambda_h<\lambda$, and both pinning and amplification shrink. In the limit of perfect recognition the hedge has no price impact. This assumes that the amount of private information is given. When traders choose whether to acquire information, transparency also changes how many of them become informed, and the total effect on $\lambda$ can go either way \citep[see the discussion of transparency in][]{deJongRindi2009}.
+\item \emph{Imbalance disclosure.} If the auction publishes indicative imbalances that let liquidity suppliers recognise part of the hedging order as uninformed, they absorb it at a lower price impact, $\lambda_h<\lambda$, and both the pinning band and the jump in the short case shrink. In the limit of perfect recognition the hedge has no price impact. This assumes that the amount of private information is given. When traders choose whether to acquire information, transparency also changes how many of them become informed, and the total effect on $\lambda$ can go either way \citep[see the discussion of transparency in][]{deJongRindi2009}.
 \item \emph{Settlement on an average.} Settling on the average of $n$ prices, as Eurex does for STOXX index options, lets the dealer spread the hedge, so each price carries a fraction of it and the settlement value's sensitivity to hedging flow falls. The cost is a settlement value that no single trade can achieve.
-\item \emph{Settlement on the open.} Moving settlement to an opening auction does not change $\lambda\Gamma$; it moves the same interaction to an auction that is typically thinner, which is consistent with the price pressure that \citet{BaltussenTersteggeWhelan2024} document at the SPX special opening quotation.
-\item \emph{Position disclosure.} Because the sign of $\Gamma$ decides between the benign and the fragile case, public data on the aggregate net positions of market makers would tell the market which case it is in.
+\item \emph{Settlement on the open.} Moving settlement to an opening auction does not change $N$; it moves the same interaction to an auction that is typically thinner, which is consistent with the price pressure that \citet{BaltussenTersteggeWhelan2024} document at the SPX special opening quotation.
+\item \emph{Position disclosure.} Because the dealer's side decides between the benign and the fragile case, public data on the aggregate net positions of market makers would tell the market which case it is in.
 \end{itemize}
 
-\paragraph{Mapping to the data.} The model describes one auction, but equation~\eqref{eq:hedge} holds for any round of trading in which the dealer adjusts its hedge. If dealers hedge during the expiration day, the pull towards the strike builds up in continuous trading, and the closing auction only adds the last step. How much of the pinning arises in that step is an empirical question (Section~\ref{sec:pin}). Gamma intensity, the dollar gamma of the expiring options relative to the stock's normal dollar volume, is the empirical counterpart of $\lambda\Gamma$, on the assumption that price impact is inversely related to volume. The model therefore predicts that pinning (P1) and smaller closing moves (P2) increase with gamma intensity on expiration days, that pinning is absent at a strike that does not expire, that the reversal of closing moves does not rise with gamma intensity (P3), and that all three change sign where dealers are short gamma. Testing the last prediction requires the sign of dealer positions, which Section~\ref{sec:sign} attempts to measure.
+\paragraph{Mapping to the data.} If price impact is inversely related to normal volume, $\lambda N$ is proportional to the hedged position divided by volume. This is what the main pinning test uses: \emph{OI intensity}, open interest at the strike over average share volume. The correspondence has a limit, because open interest is a gross quantity and $N$ is the dealers' net position; OI intensity ranks stocks correctly only if dealers hold a similar share of open interest across them. \emph{Gamma intensity}, the dollar gamma of the expiring options relative to normal dollar volume, also weights open interest by how close each strike is to the price, so it measures how likely the band is to matter for a given close. I use it for P2 and P3, which concern the whole closing move. The model describes one auction, but equation~\eqref{eq:hedge} holds for any round of trading in which the dealer adjusts its hedge: if dealers hedge during the expiration day, the pull builds up in continuous trading and the closing auction only adds the last step. How much of the pinning is visible before that step is an empirical question (Section~\ref{sec:pin}). The model therefore predicts that pinning rises with OI intensity on expiration days (P1), that it is absent at a strike that does not expire, that closing moves are smaller when gamma intensity is high (P2), that their reversal need not rise with it (P3), and that pinning turns into repulsion from the strike where dealers are short. Testing the last prediction requires the sign of dealer positions, which Section~\ref{sec:sign} attempts to measure.
 
 \section{Data and variable construction}
 
@@ -139,7 +146,7 @@ where $\mathrm{Exp}_{i,t}$ is one when stock $i$ has options expiring on day $t$
 \begin{equation}
 \mathrm{Pin}_{i,t} = \beta_1\,\mathrm{Exp}_{i,t} + \beta_2\,\mathrm{OIRank}_{i,t} + \beta_3\,\mathrm{Exp}_{i,t}\times\mathrm{OIRank}_{i,t} + \mu_{d(i,t),v(i,t)} + \alpha_i + \delta_t + \varepsilon_{i,t},
 \end{equation}
-where $\mu_{d,v}$ are the distance-by-volatility fixed effects. $\beta_2$ is the open-interest gradient on Fridays without expiring options, where no hedge is unwound, and $\beta_3$ is how much steeper the gradient is when the options do expire. P1 predicts $\beta_3>0$; because the delta of an option that does not expire does not converge on that day, the hedge of the placebo contracts is not anchored to their strike and the placebo gradient should not be positive, $\beta_2\le 0$.
+where $\mu_{d,v}$ are the distance-by-volatility fixed effects. $\beta_2$ is the open-interest gradient on Fridays without expiring options, where no hedge is unwound, and $\beta_3$ is how much steeper the gradient is when the options do expire. P1 predicts $\beta_3>0$. Because the delta of an option that does not expire does not converge on that day, the model predicts no gradient for the placebo, $\beta_2=0$.
 
 \section{Results}
 \label{sec:results}
@@ -162,7 +169,7 @@ Stocks with expiring options are larger and more liquid than the rest of the sam
 \midrule
 Options expiring that day & 422,729 & 4,680 & 6.3 & 81.8 & 2.4 & 4.49 \\
 Optionable, none expiring & 840,345 & 4,526 & 8.0 & 77.0 & 3.9 & 1.74 \\
-No listed options & 310,337 & 3,267 & 40.8 & 100.0 & 37.4 & 0.18 \\
+No listed options & 310,337 & 3,267 & 40.8 & 100.0 & 37.3 & 0.18 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
@@ -174,7 +181,7 @@ No listed options & 310,337 & 3,267 & 40.8 & 100.0 & 37.4 & 0.18 \\
 \subsection{Pinning (P1)}
 \label{sec:pin}
 
-Figure~\ref{fig:pin} shows the raw pattern. In the top quintile of gamma intensity, 12.9\% of closes land within 0.25\% of $\Kstar$, against 9.6\% in the bottom quintile and 9.7\% for the placebo strike. Appendix Table~\ref{tab:pin} gives the first-pass regressions. The coefficient of 4.7 percentage points on Expiring~$\times$~GammaRank is a \emph{gradient}: it compares the highest- with the lowest-gamma expirations of the same day. Because the lowest-gamma expirations sit slightly below the placebo ($-1.0$~pp), the top-gamma expirations exceed the placebo by about 3.7~pp, more than a third of the placebo rate.
+Figure~\ref{fig:pin} shows the raw pattern. In the top quintile of gamma intensity, 12.9\% of closes land within 0.25\% of $\Kstar$, against 9.6\% in the bottom quintile and 9.7\% for the placebo strike (9.6\% without early-close days). Appendix Table~\ref{tab:pin} gives the first-pass regressions. The coefficient of 4.7 percentage points on Expiring~$\times$~GammaRank is a \emph{gradient}: it compares the highest- with the lowest-gamma expirations of the same day. Because the lowest-gamma expirations sit slightly below the placebo ($-1.0$~pp), the top-gamma expirations exceed the placebo by about 3.7~pp, more than a third of the placebo rate.
 
 \begin{figure}[ht]
 \centering
@@ -185,7 +192,9 @@ Figure~\ref{fig:pin} shows the raw pattern. In the top quintile of gamma intensi
 
 
 
-\paragraph{The attraction survives controls for starting distance, and the placebo has no positive gradient.} Table~\ref{tab:pinrob} reports the specifications of Section~\ref{sec:design} that remove the mechanical link between gamma and starting distance (early-close days excluded). Adding distance-by-volatility fixed effects lowers the gamma gradient from 4.7 to 3.4~pp ($t=6.3$): more than a quarter of the first-pass estimate reflected how close high-gamma stocks start to the strike. With OI intensity, which does not depend on the starting distance, the placebo gradient is \emph{negative} ($-1.4$~pp, $t=-3.8$): on Fridays without expiring options, stocks with more open interest at the next expiration's top strike are, if anything, less likely to close near it. On expiration days the gradient is 3.6~pp steeper ($t=6.1$), and 3.8~pp ($t=6.3$) when date fixed effects are interacted with size deciles. The same holds for the 0.10\% band. It also holds for stocks that start between 0.25\% and 1\% from $\Kstar$, which are outside the target band at the previous close and must move into it during the day (3.4~pp, $t=3.3$, column~5). On these estimates the top-OI expirations close within 0.25\% of $\Kstar$ about 2.5~pp more often than placebo stock-days with the same OI rank and starting distance ($-1.0+3.6$), a quarter of the 9.6\% placebo rate. Expiring and placebo strikes differ in how much open interest they carry, so part of the comparison rests on the functional form. Restricting each date to the range of OI intensity where the two groups overlap and ranking again within it leaves a smaller difference, 1.9~pp ($t=2.6$) for the 0.25\% band and 0.8~pp ($t=1.6$) for the 0.10\% band. The sign holds; the size of the effect depends on expirations with more open interest than the placebo strikes ever have.
+\paragraph{The attraction survives controls for starting distance.} Table~\ref{tab:pinrob} reports the specifications of Section~\ref{sec:design} that remove the mechanical link between gamma and starting distance (early-close days excluded). Adding distance-by-volatility fixed effects lowers the gamma gradient from 4.7 to 3.4~pp ($t=6.3$): more than a quarter of the first-pass estimate reflected how close high-gamma stocks start to the strike. With OI intensity, which does not depend on the starting distance, the gradient is 3.6~pp steeper on expiration days than for the placebo ($t=6.1$), and 3.8~pp ($t=6.3$) when date fixed effects are interacted with size deciles. The same holds for the 0.10\% band. It also holds for stocks that start between 0.25\% and 1\% from $\Kstar$, which are outside the target band at the previous close and must move into it during the day (3.4~pp, $t=3.3$, column~5). On these estimates the top-OI expirations close within 0.25\% of $\Kstar$ 2.5~pp more often than placebo stock-days with the same OI rank and starting distance ($t=5.2$), a quarter of the 9.6\% placebo rate.
+
+\paragraph{The size of the effect is less certain than its sign.} Two features of Table~\ref{tab:pinrob} call for caution. First, the placebo gradient is negative ($-1.4$~pp, $t=-3.8$), while the model predicts zero. On expiration days alone the gradient is 2.2~pp ($t=4.3$); the rest of the 3.6 comes from the placebo. If the negative gradient reflects something common to all strikes with much open interest, subtracting it is right; if it is specific to the next expiration's strikes, 3.6 overstates the effect. I have no explanation for it. Second, expiring and placebo strikes differ in how much open interest they carry. Column~6 keeps, on each date, the range of OI intensity where the two groups overlap and ranks again within it. The difference falls to 1.9~pp ($t=2.6$) for the 0.25\% band and 0.8~pp ($t=1.6$) for the 0.10\% band, and the gradient on expiration days alone is 0.7~pp ($t=1.3$). Pinning is therefore clearest at expirations with more open interest than most placebo strikes have.
 
 \paragraph{The effect is not confined to one type of stock.} The sample already excludes stocks without listed options, but it still ranges from small companies to the largest ones. Appendix~\ref{app:liq} splits it into three equal groups by dollar volume. The gradient is 4.7~pp in the least liquid group, 3.5 in the middle one and 5.1 in the most liquid one, with $t$-statistics between 3.4 and 4.4, and the difference between the top and the bottom group is not significant ($-0.4$~pp, $t=-0.2$). The model gives a reason to expect more pinning where the market is less deep, and the split does not show it. This is weak evidence against that prediction, because OI intensity is already scaled by volume and the difference is estimated imprecisely.
 
@@ -198,44 +207,45 @@ Figure~\ref{fig:pin} shows the raw pattern. In the top quintile of gamma intensi
 \label{tab:pinrob}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \toprule
- & (1) & (2) & (3) & (4) & (5) \\
-Intensity measure & Gamma & Gamma & OI & OI & OI \\
-Distance $\times$ volatility FE & & Yes & Yes & Yes & Yes \\
-Date $\times$ size-decile FE & & & & Yes & \\
-Starting distance & $\le$2\% & $\le$2\% & $\le$2\% & $\le$2\% & 0.25--1\% \\
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+Intensity measure & Gamma & Gamma & OI & OI & OI & OI \\
+Distance $\times$ volatility FE & & Yes & Yes & Yes & Yes & Yes \\
+Date $\times$ size-decile FE & & & & Yes & & \\
+Common range of OI intensity & & & & & & Yes \\
+Starting distance & $\le$2\% & $\le$2\% & $\le$2\% & $\le$2\% & 0.25--1\% & $\le$2\% \\
 \midrule
-\multicolumn{6}{l}{\emph{Close within 0.25\% of $\Kstar$ (pp)}} \\
-Options expiring & $-1.0$ & $-0.8$ & $-1.0$ & $-1.4$ & $-1.2$ \\
- & $(-2.6)$ & $(-2.1)$ & $(-2.6)$ & $(-3.4)$ & $(-1.6)$ \\
-Intensity rank (placebo gradient) & & & $-1.4$ & $-1.4$ & $-1.6$ \\
- & & & $(-3.8)$ & $(-3.8)$ & $(-2.7)$ \\
-Expiring $\times$ intensity rank & \textbf{4.7} & \textbf{3.4} & \textbf{3.6} & \textbf{3.8} & \textbf{3.4} \\
- & $(8.4)$ & $(6.3)$ & $(6.1)$ & $(6.3)$ & $(3.3)$ \\
+\multicolumn{7}{l}{\emph{Close within 0.25\% of $\Kstar$ (pp)}} \\
+Options expiring & $-1.0$ & $-0.8$ & $-1.0$ & $-1.4$ & $-1.2$ & $-0.4$ \\
+ & $(-2.6)$ & $(-2.1)$ & $(-2.6)$ & $(-3.4)$ & $(-1.6)$ & $(-0.7)$ \\
+Intensity rank (placebo gradient) & & & $-1.4$ & $-1.4$ & $-1.6$ & $-1.2$ \\
+ & & & $(-3.8)$ & $(-3.8)$ & $(-2.7)$ & $(-2.6)$ \\
+Expiring $\times$ intensity rank & \textbf{4.7} & \textbf{3.4} & \textbf{3.6} & \textbf{3.8} & \textbf{3.4} & \textbf{1.9} \\
+ & $(8.4)$ & $(6.3)$ & $(6.1)$ & $(6.3)$ & $(3.3)$ & $(2.6)$ \\
 \midrule
-\multicolumn{6}{l}{\emph{Close within 0.10\% of $\Kstar$ (pp)}} \\
-Intensity rank (placebo gradient) & & & $-0.2$ & $-0.2$ & \\
- & & & $(-0.9)$ & $(-0.9)$ & \\
-Expiring $\times$ intensity rank & 3.1 & 2.5 & 2.4 & 2.5 & \\
- & $(7.8)$ & $(6.4)$ & $(5.6)$ & $(5.6)$ & \\
+\multicolumn{7}{l}{\emph{Close within 0.10\% of $\Kstar$ (pp)}} \\
+Intensity rank (placebo gradient) & & & $-0.2$ & $-0.2$ & & $-0.1$ \\
+ & & & $(-0.9)$ & $(-0.9)$ & & $(-0.5)$ \\
+Expiring $\times$ intensity rank & 3.1 & 2.5 & 2.4 & 2.5 & & 0.8 \\
+ & $(7.8)$ & $(6.4)$ & $(5.6)$ & $(5.6)$ & & $(1.6)$ \\
 \midrule
-\multicolumn{6}{l}{\emph{Reduction in distance to $\Kstar$, previous close to close (bp)}} \\
-Intensity rank (placebo gradient) & & & $-20.6$ & $-21.7$ & \\
- & & & $(-7.9)$ & $(-8.1)$ & \\
-Expiring $\times$ intensity rank & & 9.2 & 0.2 & 2.2 & \\
- & & $(3.0)$ & $(0.0)$ & $(0.5)$ & \\
+\multicolumn{7}{l}{\emph{Reduction in distance to $\Kstar$, previous close to close (bp)}} \\
+Intensity rank (placebo gradient) & & & $-20.6$ & $-21.7$ & & \\
+ & & & $(-7.9)$ & $(-8.1)$ & & \\
+Expiring $\times$ intensity rank & & 9.2 & 0.2 & 2.2 & & \\
+ & & $(3.0)$ & $(0.0)$ & $(0.5)$ & & \\
 \midrule
-Stock-days & 204,101 & 199,037 & 199,653 & 199,653 & 76,716 \\
+Stock-days & 204,101 & 199,037 & 199,653 & 199,653 & 76,716 & 122,526 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Linear probability models (distance in bp for the last panel) with stock fixed effects and date fixed effects (date~$\times$ size-decile in column 4). Column 1 repeats Table~\ref{tab:pin}; columns 2--5 exclude early-close days. Distance $\times$ volatility FE: 10-bp bins of $|P_{t-1}-\Kstar|/\Kstar$ interacted with terciles of 20-day volatility. OI intensity: open interest at $\Kstar$ (expiring, or next expiration for the placebo) in shares over 20-day average share volume, ranked within date across treated and placebo stock-days. Column 5 keeps stock-days that start outside the 0.25\% band. $t$-statistics in parentheses, standard errors clustered by stock and date.
+\item Linear probability models (distance in bp for the last panel) with stock fixed effects and date fixed effects (date~$\times$ size-decile in column 4). Column 1 repeats Table~\ref{tab:pin}; columns 2--6 exclude early-close days. Distance $\times$ volatility FE: 10-bp bins of $|P_{t-1}-\Kstar|/\Kstar$ interacted with terciles of 20-day volatility. OI intensity: open interest at $\Kstar$ (expiring, or next expiration for the placebo) in shares over 20-day average share volume, ranked within date across treated and placebo stock-days. Column 5 keeps stock-days that start outside the 0.25\% band. Column 6 keeps, on each date, the OI intensities between the higher of the two groups' 5th percentiles and the lower of their 95th percentiles. $t$-statistics in parentheses, standard errors clustered by stock and date.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-\paragraph{Most of the pinning is there before the auction.} The pinning tests use the official close, which is the end of a full day of trading. Table~\ref{tab:where} repeats the main specification (column~3 of Table~\ref{tab:pinrob}) with the closing midpoint in place of the closing price, and then with the difference between the two indicators, which measures how many stocks enter the band around $\Kstar$ in the last step minus how many leave it. At the midpoint the gradient is already 3.2~pp. The last step adds 0.4~pp ($t=1.4$), with a 95\% confidence interval from $-0.2$ to 0.9~pp. For the 0.10\% band the numbers are 2.3 and 0.2~pp. The pull towards the strike therefore works mainly through continuous trading, as it should if dealers adjust their hedge during the day as the delta converges, and the auction confirms a price that is already close to the strike.
+\paragraph{Most of the pinning is visible before the auction clears.} The pinning tests use the official close, which is the end of a full day of trading. Table~\ref{tab:where} repeats the main specification (column~3 of Table~\ref{tab:pinrob}) with the closing midpoint in place of the closing price, and then with the difference between the two indicators, which measures how many stocks enter the band around $\Kstar$ in the last step minus how many leave it. At the midpoint the gradient is already 3.2~pp. The last step adds 0.4~pp ($t=1.4$), with a 95\% confidence interval from $-0.2$ to 0.9~pp. For the 0.10\% band the numbers are 2.3 and 0.2~pp. This is what one expects if dealers adjust their hedge during the day as the delta converges. It does not show that pinning would exist without the auction. Both exchanges publish indicative auction information in the last ten minutes of trading, so the closing midpoint may already reflect the price that traders expect from the auction.
 
 This reading depends on the quotes being recorded before the auction. On the one day on which I can check (Appendix~\ref{app:proxy}), where the last quote before 16:00 and the first quote after it differ, CRSP's quote matches the later one for about a fifth of the stocks. For those stocks the midpoint may already contain the auction price, which would bias the last step towards zero. A contamination of this size cannot turn 0.4 into a large share of 3.6. The result also holds for the most liquid third of the sample, where the median half-spread is 1~bp and the midpoint is measured precisely: 4.4 of 5.1~pp are present at the midpoint (Appendix~\ref{app:liq}). Only intraday data could settle the point.
 
@@ -331,34 +341,40 @@ Stock-days & 398,792 & 398,792 & 398,792 & 398,792 & 398,792 \\
 
 \subsection{Overnight reversals (P3)}
 
-Closing moves measured by the proxy are largely transitory on every type of day, and somewhat less so on expiration days (Table~\ref{tab:rev}). On Fridays without expiring options the overnight return undoes 58\% of the closing move (95\% confidence interval 57--60\%). On expiration days it still undoes 49\% for the lowest-gamma expirations (42--56\%) and 44\% for the highest-gamma ones (35--54\%). This is a much larger reversal than \citet{ComertonFordeRindi2022} find for European auction returns, which are mostly permanent; part of the difference is mechanical, because the proxy is measured from the closing midpoint and the next open is a trade price, so bid-ask bounce is included. The comparison across types of day is free of this only if the bounce is of similar size in all of them. Stock fixed effects remove stable differences in spreads, not differences between days.
+Table~\ref{tab:rev} regresses the overnight return on the closing move. As in Table~\ref{tab:mag}, the sample is limited to optionable stocks: in the full sample, stocks without options, whose spreads are wide, raise the reversal on non-expiration days and hide the difference.\footnote{With all stocks the reversal is 58\% on non-expiration days and between 44\% and 49\% on expiration days.} On Fridays without expiring options the next open undoes 41\% of the closing move; on expiration days it undoes 47\% (column~1, $t=-2.5$ for the difference). For comparison, \citet{ComertonFordeRindi2022} find that the next open undoes 35\% of the auction return for FTSE~100 stocks and 62\% for the FTSE~250.
 
-The evidence on P3 is therefore one-sided. There is no sign that expiration days, or high-gamma expirations, produce \emph{more} reversal, which is what a hedging-driven dislocation would imply. The movement towards $\Kstar$ is not followed by a move away from it at the next open (column~3). But the absence of extra reversal is not proof that expiration hedging leaves the closing price undistorted: total reversal on expiration days remains large, and with daily data the test cannot separate the hedging component from the rest of the closing move.
+\paragraph{Closing moves reverse more on expiration days, but mainly on the quarterly ones.} The extra reversal is not a matter of liquidity: it is the same when each liquidity decile has its own slope (column~2). It is concentrated on third Fridays, when monthly options expire (column~3). The estimate is $-0.15$ ($t=-2.7$) on the third Fridays of March, June, September and December, when index futures expire and indices are rebalanced, and $-0.07$ ($t=-1.3$) on the others; on weekly expirations there is no extra reversal. The extra reversal does not rise with gamma intensity either: from the lowest- to the highest-gamma expirations the reversal falls from 50\% to 43\%, an insignificant difference. The expiration of single-stock options is thus not the natural explanation, although almost every optionable stock has options expiring on a third Friday, so the two cannot be separated fully. The size is also small: 6\% of an average closing move of 6~bp is less than half a basis point.
+
+\paragraph{Bid-ask bounce.} The closing move is measured from a midpoint and the next open is a trade price, so part of the reversal is mechanical. Columns 4--5 subtract the closing half-spread from the move, which sets to zero the 47\% of moves that lie within the spread. What remains reverses more, not less, and the difference between expiration days and other days grows ($-0.34$, $t=-3.6$). Here the split between third Fridays and other expirations is too imprecise to be useful. Finally, the movement towards $\Kstar$ during the expiration day is not followed by a move away from it at the next open (column~6), which is not what a reversal of pinning would look like.
 
 \begin{table}[ht]
 \centering
 \begin{threeparttable}
-\caption{Overnight reversals}
+\caption{Overnight reversals (optionable stocks)}
 \label{tab:rev}
-\small
-\begin{tabular}{lccc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
 \toprule
-Dependent variable & Overnight return & Overnight return & Overnight return \\
- & & & towards $\Kstar$ \\
-Regressor $x$ & Closing move & Close-to-close & Move towards $\Kstar$ \\
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+Regressor $x$ & \multicolumn{3}{c}{Closing move} & \multicolumn{2}{c}{Net of half-spread} & Move to $\Kstar$ \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Slope by liquidity decile & & Yes & Yes & & Yes & \\
 \midrule
-$x$ & $-0.583$ & $-0.013$ & 0.003 \\
- & $(-65.9)$ & $(-4.0)$ & $(0.6)$ \\
-$x\times$ Options expiring & 0.090 & 0.014 & $-0.002$ \\
- & $(2.4)$ & $(2.1)$ & $(-0.2)$ \\
-$x\times$ Expiring $\times$ GammaRank & 0.050 & 0.019 & 0.020 \\
- & $(0.8)$ & $(2.5)$ & $(1.5)$ \\
+$x$ & $-0.406$ & & & $-0.610$ & & 0.003 \\
+ & $(-24.5)$ & & & $(-11.9)$ & & $(0.6)$ \\
+$x\times$ Options expiring & $\mathbf{-0.064}$ & $\mathbf{-0.068}$ & 0.033 & $\mathbf{-0.336}$ & $-0.179$ & $-0.002$ \\
+ & $(-2.5)$ & $(-2.6)$ & $(0.7)$ & $(-3.6)$ & $(-1.2)$ & $(-0.2)$ \\
+$x\times$ Third Friday & & & $\mathbf{-0.113}$ & & $-0.234$ & \\
+ & & & $(-2.1)$ & & $(-1.3)$ & \\
+$x\times$ Expiring $\times$ GammaRank & & & & & & 0.020 \\
+ & & & & & & $(1.5)$ \\
 \midrule
-Stock-days & 1,528,692 & 1,528,692 & 204,032 \\
+Stock-days & 1,235,089 & 1,235,089 & 1,235,089 & 1,235,089 & 1,235,089 & 204,032 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item All regressions include the expiration indicator, its interaction with GammaRank, and stock and date fixed effects. The coefficients on the interactions are differences in slopes; the total slopes with confidence intervals are in the text. Column 3 uses stock-days whose previous close lies within 2\% of $\Kstar$. $t$-statistics in parentheses, standard errors clustered by stock and date.
+\item Dependent variable: overnight return (column~6: overnight return towards $\Kstar$). Fridays and expiration Thursdays, early-close days excluded in columns 1--5. All regressions include the expiration indicator and stock and date fixed effects; columns 2, 3 and~5 also include liquidity-decile indicators and a separate slope of $x$ for each decile of 20-day dollar volume (not shown). Net of half-spread: $\mathrm{sign}(x)\max(|x|-\text{half-spread},0)$, with the closing half-spread. Column 6 uses stock-days whose previous close lies within 2\% of $\Kstar$. $t$-statistics in parentheses, standard errors clustered by stock and date.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -370,9 +386,9 @@ The model says that the same auction is benign when dealers are long gamma and f
 
 \subsection{A price-based proxy}
 
-\paragraph{Where open interest was built with rising implied volatility, the pinning disappears.} The interpretation rests on dealers being net long gamma at the strike. OptionMetrics does not say who holds the options, but demand leaves a trace in prices: when end users buy options, implied volatility rises \citep{GarleanuPedersenPoteshman2009}. I therefore classify each expiration by what happened at $\Kstar$ in the week before it. If open interest at $\Kstar$ grew by more than 10\% of its final level while the implied volatility of the $\Kstar$ contracts rose relative to the median change across stocks with the same expiration, the new positions were more likely bought by end users and sold by dealers, leaving dealers short gamma at $\Kstar$. If open interest grew while implied volatility fell, the new positions were more likely sold by end users. Table~\ref{tab:demand} re-estimates the open-interest gradient on expiring stock-days only, with the same distance-by-volatility, stock and date fixed effects. Where open interest was not built in the last week, the gradient is 3.5~pp ($t=4.9$). Where it was built with rising implied volatility, about 5\% of expirations, the gradient is 6.8~pp lower ($t=-3.7$) and therefore negative: closes are, if anything, pushed away from $\Kstar$, as short-gamma hedging predicts. Splitting only by the sign of the change in implied volatility gives the same picture (2.6 against 0.0~pp, $t=-2.1$ for the difference), and so does a continuous interaction with the change ($t=-3.6$). Where open interest was built with falling implied volatility, the gradient is not higher than in the base group, so the test speaks more clearly to the short-gamma side than to the long-gamma side.
+\paragraph{Where open interest was built with rising implied volatility, the pinning disappears.} The interpretation rests on dealers being net long gamma at the strike. OptionMetrics does not say who holds the options, but demand leaves a trace in prices: when end users buy options, implied volatility rises \citep{GarleanuPedersenPoteshman2009}. I therefore classify each expiration by what happened at $\Kstar$ in the week before it. If open interest at $\Kstar$ grew by more than 10\% of its final level while the implied volatility of the $\Kstar$ contracts rose relative to the median change across the expirations of the test sample on the same date, the new positions were more likely bought by end users and sold by dealers, leaving dealers short gamma at $\Kstar$. If open interest grew while implied volatility fell, the new positions were more likely sold by end users. Table~\ref{tab:demand} re-estimates the open-interest gradient on expiring stock-days only, with the same distance-by-volatility, stock and date fixed effects. Where open interest was not built in the last week, the gradient is 3.5~pp ($t=4.9$). Where it was built with rising implied volatility, about a quarter of expirations, the gradient is 3.7~pp lower ($t=-3.3$), so there is no pinning left. Splitting only by the change in implied volatility gives the same picture (3.9 against 0.7~pp, $t=-3.2$ for the difference), and so does a continuous interaction with the change ($t=-2.7$). Where open interest was built with falling implied volatility, the gradient is not higher than in the base group, so the test speaks more clearly to the short-gamma side than to the long-gamma side.
 
-The proxy has a clear weakness. A rise in implied volatility relative to the market can also signal stock-specific news, which makes any close less likely to land near a given strike. The distance-by-volatility controls use past realised volatility and do not remove this channel, so the result supports the dealer-gamma interpretation without proving it.
+The proxy has two weaknesses. Implied volatility in the last week also depends on how far the strike is from the price, so the signal is partly a measure of distance, which the distance controls absorb only on average. And a rise in implied volatility relative to other stocks can signal stock-specific news, which makes any close less likely to land near a given strike. The distance-by-volatility controls use past realised volatility and do not remove this channel, so the result supports the dealer-gamma interpretation without proving it.
 
 \begin{table}[ht]
 \centering
@@ -386,29 +402,29 @@ The proxy has a clear weakness. A rise in implied volatility relative to the mar
  & (1) & (2) & (3) & (4) & (5) \\
 Close within $x$ of $\Kstar$ & 0.25\% & 0.10\% & 0.25\% & 0.10\% & 0.25\% \\
 \midrule
-OI rank & \textbf{3.5} & \textbf{3.1} & \textbf{2.6} & \textbf{2.4} & 0.7 \\
- & $(4.9)$ & $(5.9)$ & $(4.2)$ & $(5.0)$ & $(1.0)$ \\
-OI rank $\times$ built, IV up (dealers likely short) & $\mathbf{-6.8}$ & $\mathbf{-3.8}$ & & & \\
- & $(-3.7)$ & $(-2.8)$ & & & \\
-OI rank $\times$ built, IV down (dealers likely long) & $-1.9$ & $-1.7$ & & & \\
- & $(-1.6)$ & $(-2.1)$ & & & \\
-OI rank $\times$ IV up & & & $\mathbf{-2.7}$ & $-1.1$ & \\
- & & & $(-2.1)$ & $(-1.1)$ & \\
-OI rank $\times$ change in IV (vol points) & & & & & $\mathbf{-0.06}$ \\
- & & & & & $(-3.6)$ \\
+OI rank & \textbf{3.5} & \textbf{3.1} & \textbf{3.9} & \textbf{3.3} & \textbf{2.5} \\
+ & $(4.8)$ & $(5.9)$ & $(4.6)$ & $(5.0)$ & $(4.0)$ \\
+OI rank $\times$ built, IV up (dealers likely short) & $\mathbf{-3.7}$ & $\mathbf{-2.5}$ & & & \\
+ & $(-3.3)$ & $(-2.9)$ & & & \\
+OI rank $\times$ built, IV down (dealers likely long) & $-1.6$ & $-1.7$ & & & \\
+ & $(-1.2)$ & $(-1.8)$ & & & \\
+OI rank $\times$ IV up & & & $\mathbf{-3.2}$ & $\mathbf{-2.2}$ & \\
+ & & & $(-3.2)$ & $(-2.9)$ & \\
+OI rank $\times$ change in IV (vol points) & & & & & $\mathbf{-0.05}$ \\
+ & & & & & $(-2.7)$ \\
 \midrule
 Stock-days & 81,789 & 81,789 & 81,789 & 81,789 & 81,789 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Linear probability models in percentage points on expiring stock-days whose previous close lies within 2\% of $\Kstar$, early-close days excluded; stock and date fixed effects and 10-bp distance $\times$ volatility-tercile fixed effects. Built: open interest at $\Kstar$ grew by more than 10\% of its final level between the closes of $E-6$ and $E-1$, counted in trading days (5.3\% of expirations with rising IV, 49.5\% with falling IV). IV up: the implied volatility of the $\Kstar$ contracts rose over the same window by more than the median change across stocks with the same expiration. Raw rates of closing within 0.25\% of $\Kstar$: 7.6\% (built, IV up), 11.1\% (built, IV down), 11.7\% (not built). $t$-statistics in parentheses, standard errors clustered by stock and date.
+\item Linear probability models in percentage points on expiring stock-days whose previous close lies within 2\% of $\Kstar$, early-close days excluded; stock and date fixed effects and 10-bp distance $\times$ volatility-tercile fixed effects. Built: open interest at $\Kstar$ grew by more than 10\% of its final level between the closes of $E-6$ and $E-1$, counted in trading days (26.6\% of expirations with rising IV, 28.3\% with falling IV). IV up: the implied volatility of the $\Kstar$ contracts rose over the same window by more than the median change across the expirations of this sample on the same date. An earlier version used the median over all strikes, which marks only 9\% of these near-the-money expirations as IV up; its estimate for built, IV up was $-6.8$ ($t=-3.7$). Raw rates of closing within 0.25\% of $\Kstar$: 9.1\% (built, IV up), 12.3\% (built, IV down), 11.7\% (not built). $t$-statistics in parentheses, standard errors clustered by stock and date.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
 \subsection{A direct check with signed volume}
 
-\paragraph{Signed volume from Cboe does not confirm the proxy.} For the 3,480 expiring stock-days of July--December 2022 I match the $\Kstar$ series (calls and puts together) to the Cboe Open-Close data; 3,113 are found. The proxy fails the direct test (Table~\ref{tab:cboe}). Among the 2,263 expirations with a non-zero net customer opening flow at $\Kstar$ in the last week, customers were net opening buyers in 48\% of the cases that the proxy classifies as end-user buying and in 52\% of those it classifies as end-user selling. A rise in implied volatility goes with slightly less customer buying, not more. What does line up is the open-interest part: where open interest was built, customers were net opening buyers more often (52\% against 40\%).
+\paragraph{Signed volume from Cboe does not confirm the proxy.} For the 3,480 expiring stock-days of July--December 2022 I match the $\Kstar$ series (calls and puts together) to the Cboe Open-Close data; 3,113 are found. The proxy fails the direct test (Table~\ref{tab:cboe}). Among the 2,263 expirations with a non-zero net customer opening flow at $\Kstar$ in the last week, customers were net opening buyers in 52\% of the cases that the proxy classifies as end-user buying and in 53\% of those it classifies as end-user selling. Whether implied volatility rose or fell makes no difference. What does line up is the open-interest part: where open interest was built, customers were net opening buyers more often (52\% against 40\%).
 
 Market makers' cumulated net flow at $\Kstar$ on C1 was positive in 58\% of the matched expirations and negative in 36\%. This is compatible with dealers being long gamma on average, but it does not establish it: a market maker who buys on C1 may be reducing a short position opened earlier or on another exchange. Six months are also too few for the pinning test itself: in this sub-sample even the base open-interest gradient is not distinguishable from zero. The disappearance of pinning in Table~\ref{tab:demand} is a fact about the data, but it cannot be attributed to dealers being short gamma; stock-specific news remains an equally good explanation.
 
@@ -424,9 +440,9 @@ Market makers' cumulated net flow at $\Kstar$ on C1 was positive in 58\% of the 
 \multicolumn{3}{l}{\emph{Panel A. Share of expirations in which customers were net opening buyers at $\Kstar$ (last 5 days)}} \\
  & Share & Expirations \\
 \midrule
-Proxy: built, IV up (end users likely buying) & 48\% & 94 \\
-Proxy: built, IV down (end users likely selling) & 52\% & 1,526 \\
-IV up / IV down & 45\% / 49\% & 2,263 \\
+Proxy: built, IV up (end users likely buying) & 52\% & 766 \\
+Proxy: built, IV down (end users likely selling) & 53\% & 854 \\
+IV up / IV down & 49\% / 49\% & 2,263 \\
 OI built / not built & 52\% / 40\% & 2,263 \\
 \midrule
 \multicolumn{3}{l}{\emph{Panel B. Pinning (close within 0.25\% of $\Kstar$, pp) and market makers' cumulated net flow at $\Kstar$}} \\
@@ -449,9 +465,9 @@ Stock-days & 3,113 & 3,113 \\
 
 The Cboe data can also be used to look for a better proxy. Before computing anything on them, I fixed four candidate signals of end-user buying at $\Kstar$, a criterion and a single test (the plan is in the replication repository). The candidates are: (a) open interest at $\Kstar$ grew by more than 10\% in the last week; (b) the proxy of Table~\ref{tab:demand}, (a) with rising implied volatility; (c) (a) with more open interest added in calls than in puts; and (d) rising implied volatility of the expiring strikes within 5\% of $\Kstar$. The criterion is balanced accuracy in predicting whether customers were net opening buyers at $\Kstar$ in July--December 2022, with a minimum of 55\%.
 
-Table~\ref{tab:calib} reports the outcome. Only open-interest building on its own reaches the threshold, by a tenth of a point (55.1\%); the two implied-volatility signals are at chance. On 2016--2025 excluding that half-year, the open-interest gradient of pinning is 3.4~pp where open interest was not built and 2.2~pp lower ($t=-2.0$) where it was. The direction is the one the model predicts if dealers sold those options, but I treat this result as exploratory, for three reasons. The signal is hardly better than a coin toss. Open-interest building already entered Table~\ref{tab:demand} on the same years, so the test sample had been looked at before the candidates were chosen. And the calibration was repeated after corrections to the data (listed in the repository), which changed the numbers only marginally.
+Table~\ref{tab:calib} reports the outcome. Only open-interest building on its own reaches the threshold, by a tenth of a point (55.1\%, standard error 1.0). It is different from a coin toss but not from the threshold itself. The two implied-volatility signals are within two standard errors of chance. On 2016--2025 excluding that half-year, the open-interest gradient of pinning is 3.4~pp where open interest was not built and 2.2~pp lower ($t=-2.0$) where it was. The direction is the one the model predicts if dealers sold those options, but I treat this result as exploratory, for three reasons. The signal is only slightly better than a coin toss. Open-interest building already entered Table~\ref{tab:demand} on the same years, so the test sample had been looked at before the candidates were chosen. And the calibration was repeated after corrections to the data (listed in the repository), which changed the numbers only marginally.
 
-The more useful result is the negative one. Signals built from prices and open interest carry almost no information about who bought the options. The variable that decides whether expiration hedging is benign or fragile is therefore not observable from the data that regulators, exchanges and researchers normally use.
+The more useful result is the negative one: none of these signals can be validated as a measure of who bought the options. The benchmark is itself noisy. It covers six months of one exchange, and noise in the benchmark pushes measured accuracy towards 50\% even for a signal that contains information. The conclusion is therefore that the sign of dealer positions could not be recovered from prices and open interest with the data available here, not that it cannot be.
 
 \begin{table}[ht]
 \centering
@@ -463,12 +479,12 @@ The more useful result is the negative one. Signals built from prices and open i
 \begin{tabular}{lcc}
 \toprule
 \multicolumn{3}{l}{\emph{Panel A. Calibration: predicting customer net opening buying at $\Kstar$ (C1, July--December 2022)}} \\
- & Balanced accuracy & Expirations \\
+ & Balanced accuracy (s.e.) & Expirations \\
 \midrule
-(a) OI built in the last week & \textbf{55.1\%} & 2,284 \\
-(b) OI built, IV at $\Kstar$ up (Table~\ref{tab:demand}) & 49.9\% & 2,263 \\
-(c) OI built, more in calls than in puts & 52.9\% & 2,284 \\
-(d) IV of strikes within 5\% of $\Kstar$ up & 49.3\% & 2,270 \\
+(a) OI built in the last week & \textbf{55.1\%} (1.0) & 2,284 \\
+(b) OI built, IV at $\Kstar$ up (Table~\ref{tab:demand}) & 51.9\% (1.1) & 2,263 \\
+(c) OI built, more in calls than in puts & 52.9\% (1.1) & 2,284 \\
+(d) IV of strikes within 5\% of $\Kstar$ up & 49.6\% (1.1) & 2,270 \\
 \midrule
 \multicolumn{3}{l}{\emph{Panel B. Pinning and signal (a), 2016--2025 excluding July--December 2022 (pp)}} \\
  & Close within 0.25\% & Close within 0.10\% \\
@@ -480,7 +496,7 @@ Stock-days & 80,369 & 80,369 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Panel A: expirations with non-zero customer opening volume at $\Kstar$ between $E-5$ and $E-1$; balanced accuracy is the mean of the true-positive and true-negative rates; the threshold fixed in advance was 55\%. Panel B: specification of Table~\ref{tab:demand}, expiring stock-days, distance $\times$ volatility, stock and date fixed effects; $t$-statistics in parentheses, standard errors clustered by stock and date.
+\item Panel A: expirations with non-zero customer opening volume at $\Kstar$ between $E-5$ and $E-1$; balanced accuracy is the mean of the true-positive and true-negative rates; standard errors in percentage points from 1,000 bootstrap draws of stocks; the threshold fixed in advance was 55\%. Panel B: specification of Table~\ref{tab:demand}, expiring stock-days, distance $\times$ volatility, stock and date fixed effects; $t$-statistics in parentheses, standard errors clustered by stock and date.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -492,6 +508,8 @@ Stock-days & 80,369 & 80,369 \\
 \paragraph{The closing-move measure is a proxy.} The ideal benchmark is the midpoint just before the auction. On the one day of TAQ data available at Bocconi (13 February 2009), CRSP's closing bid and ask equal the last NBBO before 16:00 for 82\% of Nasdaq stocks and the last NYSE quote before 16:00 for 64\% of NYSE stocks (Appendix~\ref{app:proxy}). The match is better than with the first quote after 16:00, but it is not perfect, and one day in 2009 says little about 2016--2025. Results that use the midpoint (Tables~\ref{tab:where}, \ref{tab:mag}, \ref{tab:iv} and~\ref{tab:rev}) are therefore weaker evidence than the pinning tests on the official close.
 
 \paragraph{Open interest and gamma are not randomly assigned.} Stock and date fixed effects, the controls for distance and volatility and the comparison with a strike that does not expire remove the most obvious alternatives, but expirations with high open interest may still differ in news, investor attention or volatility. The implied-volatility check in Section~\ref{sec:size} shows that this concern is real. The estimates are conditional associations that are consistent with hedging, not proof of it.
+
+\paragraph{Hedging is not the only explanation.} \citet{NiPearsonPoteshman2005} attribute part of the clustering to proprietary traders who push the price of the stock towards or away from the strike of options they have written. Manipulation should also be more rewarding where open interest is large, so the open-interest gradient does not separate it from hedging, and neither do the other tests of this essay.
 
 \paragraph{The sign of dealer positions is not observed.} Clustering at the strike is what long-gamma hedging predicts and the opposite of what short-gamma hedging predicts, so the average result points to dealers who are net long at the most popular strikes. Section~\ref{sec:sign} could not confirm this inference with the data available. A longer window, all exchanges and opening positions would be needed.
 
@@ -508,23 +526,23 @@ Stock-days & 80,369 & 80,369 \\
 
 The evidence supports two statements about design. The rest of this section follows from the model only and is conditional on its assumptions.
 
-\paragraph{The data give no reason to move settlement away from the closing auction.} Closes cluster at the strike, but closing moves are not larger on expiration days, and they do not reverse more overnight. This is an absence of evidence for distortion, not proof that the closing price is unaffected: a stable pull towards the strike is itself a small distortion, and I do not observe the price that would have formed without hedging. Nor do I compare the same contracts under different settlement rules. What can be said about the main alternative is that it has its own problem: \citet{BaltussenTersteggeWhelan2024} find large and reverting pressure at the special opening quotation used for SPX derivatives.
+\paragraph{The data give no clear reason to move settlement away from the closing auction.} Closes cluster at the strike, but closing moves are not larger on expiration days. They reverse slightly more overnight, by less than half a basis point on average, and mainly on quarterly dates when index futures expire too. This is weak evidence of distortion, not proof that the closing price is unaffected: a stable pull towards the strike is itself a small distortion, and I do not observe the price that would have formed without hedging. Nor do I compare the same contracts under different settlement rules. What can be said about the main alternative is that it has its own problem: \citet{BaltussenTersteggeWhelan2024} find large and reverting pressure at the special opening quotation used for SPX derivatives.
 
-\paragraph{Changing the auction alone would not remove pinning.} Most of the pull towards the strike is present before the auction starts (Table~\ref{tab:where}). A different auction format, or a different rule for hedging orders in the auction, would act on the last step, which contributes little. If pinning is considered a problem, the levers are those that act on continuous trading or on the contract itself, such as strike spacing. The effect, a few percentage points in the probability of landing within 0.25\% of one strike, matters more for option holders, who face uncertainty about exercise and assignment over the weekend, than for users of the closing price as a benchmark.
+\paragraph{Most of the pinning is visible before the auction clears.} The last step, from the closing midpoint to the closing price, contributes little (Table~\ref{tab:where}). This suggests that rules acting only on that step would have a limited effect, but it does not measure what would happen under a different auction, because trading before 16:00 may already anticipate the auction price. The effect, a few percentage points in the probability of landing within 0.25\% of one strike, matters more for option holders, who face uncertainty about exercise and assignment over the weekend, than for users of the closing price as a benchmark.
 
-\paragraph{If dealers are short gamma, averaging helps.} In the model, settling on an average of prices, as Eurex does for its STOXX index options, divides the hedging order across several prices and keeps $\lambda|\Gamma|$ away from the region where the auction amplifies order flow. With long-gamma dealers the gain is small. The cost is a settlement value that no single trade achieves, which would complicate the exercise decision for physically settled options. The data here contain no identified short-gamma episode, so they cannot say how large the benefit would be.
+\paragraph{If dealers are short gamma, averaging helps.} In the model, settling on an average of prices, as Eurex does for its STOXX index options, divides the hedging order across several prices and so shrinks the range of prices over which the auction can clear on either side of the strike. With long-gamma dealers the gain is small. The cost is a settlement value that no single trade achieves, which would complicate the exercise decision for physically settled options. The data here contain no identified short-gamma episode, so they cannot say how large the benefit would be.
 
 \paragraph{Imbalance transparency lowers $\lambda$ only under conditions.} If liquidity suppliers can recognise hedging flow as uninformed, they absorb it at a lower price impact, and both pinning and amplification shrink. This holds for a given amount of private information. If transparency also changes the incentive to acquire information, the effect on depth is ambiguous. Without imbalance data the essay cannot test either channel.
 
-\paragraph{Position data are the missing input.} The sign of dealer gamma separates the benign from the fragile case, and Section~\ref{sec:sign} shows that prices and open interest do not reveal it. Signed volume by type of participant exists, but it is sold by each exchange for its own trades. Consolidated data on market makers' net positions by strike and expiration, even published with a lag, would allow regulators and researchers to check whether short-gamma episodes occur and whether the auction handles them. Of the implications in this section, this one depends least on the model, because it only requires that the sign matters.
+\paragraph{Position data are the missing input.} The sign of dealer gamma separates the benign from the fragile case, and Section~\ref{sec:sign} could not recover it from prices and open interest. Signed volume by type of participant exists, but it is sold by each exchange for its own trades. Consolidated data on market makers' net positions by strike and expiration, even published with a lag, would allow regulators and researchers to check whether short-gamma episodes occur and whether the auction handles them. Of the implications in this section, this one depends least on the model, because it only requires that the sign matters.
 
 \section{Conclusion}
 
-Should equity options settle at the close? The evidence in this essay gives no reason to change the rule, but it supports a narrower statement than ``the closing auction absorbs expiration hedging''. Across 423,000 stock-expirations from 2016 to 2025, closes cluster at the strike with the largest expiring open interest, and the gradient in open interest is 3.6 percentage points steeper than for a strike that does not expire. About nine tenths of this gradient is already present at the closing midpoint. Pinning is a feature of the expiration day more than of the closing auction, which is what the model implies when dealers hedge continuously while the delta of their options converges.
+Should equity options settle at the close? The evidence in this essay gives no clear reason to change the rule, but it supports a narrower statement than ``the closing auction absorbs expiration hedging''. Across 423,000 stock-expirations from 2016 to 2025, closes cluster at the strike with the largest expiring open interest, and the gradient in open interest is 3.6 percentage points steeper than for a strike that does not expire, or 1.9 where the two groups have comparable open interest. Most of it is visible at the closing midpoint, which is what the model implies when dealers hedge continuously while the delta of their options converges, although trading before the close may also anticipate the auction.
 
-Two other results are weaker than a first reading of the data suggested. Closing moves are about 0.3~bp smaller when options expire, but their relation with gamma reflects expected volatility: it disappears once implied volatility is held constant. And a proxy for dealer positions based on implied volatility, although it splits the sample into groups with and without pinning, does not identify who bought the options when it is checked against six months of signed volume.
+Three other results are weaker than a first reading of the data suggested. Closing moves are about 0.3~bp smaller when options expire, but their relation with gamma reflects expected volatility: it disappears once implied volatility is held constant. Closing moves reverse slightly more on expiration days, but mainly on quarterly dates that coincide with futures expirations. And a proxy for dealer positions based on implied volatility, although it splits the sample into groups with and without pinning, does not identify who bought the options when it is checked against six months of signed volume.
 
-The question that remains open is the one the model puts at the centre. The same settlement rule is harmless when dealers are long gamma and potentially fragile when they are short, and public data do not say which case applies. Intraday auction data would show how the last minutes of trading and the auction share the work of incorporating hedging flow, and consolidated position data would show who is on the other side. Both exist; neither is available in a form that would let the question be settled.
+The question that remains open is the one the model puts at the centre. The same settlement rule is harmless when dealers are long gamma and potentially fragile when they are short, and the data used here do not say which case applies. Intraday auction data would show how the last minutes of trading and the auction share the work of incorporating hedging flow, and consolidated position data would show who is on the other side. Both exist; neither is available in a form that would let the question be settled.
 
 \bibliographystyle{apalike}
 \bibliography{refs}
@@ -549,7 +567,7 @@ Listing exchange & Stocks & Last NBBO & Last primary & First NBBO & NBBO at \\
 \midrule
 \multicolumn{6}{l}{\emph{All stocks}} \\
 Nasdaq & 2,698 & 82.3\% & -- & 60.7\% & 0.5\% \\
-NYSE & 1,565 & 39.7\% & 64.0\% & 30.8\% & 0.4\% \\
+NYSE & 1,565 & 39.7\% & 63.9\% & 30.8\% & 0.4\% \\
 NYSE American & 334 & 65.6\% & -- & 45.8\% & 14.7\% \\
 \midrule
 \multicolumn{6}{l}{\emph{Stocks whose last NBBO before and first NBBO after 16:00 differ}} \\
@@ -679,7 +697,7 @@ Stock-days & 738,400 & 738,274 & 644,551 \\
 \item \textbf{Link.} OptionMetrics security identifiers are matched to CRSP PERMNOs through the WRDS link table (\texttt{opcrsphist}), whose score runs from 1 (best) to 6 (worst). Only score-1 matches are kept, within the validity dates of each link.
 \item \textbf{Price check.} The underlying price in OptionMetrics on the day before each expiration equals the CRSP close within 0.5\% in essentially 100\% of stock-expirations in every year.
 \item \textbf{Calendar check.} All 504 expiration dates fall on Fridays except 15 Thursdays before market holidays: the Thursdays before Good Friday (2016--2025), before Independence Day (2 July 2020, 3 July 2025), before Christmas (24 December 2020, 23 December 2021) and before New Year's Day (31 December 2020). Expiration Thursdays that were also early-close days (3 July 2025, 24 December 2020) are excluded with the other early closes.
-\item \textbf{Timing of option inputs.} Open interest, implied volatility and the underlying price used for gamma all describe the close of the trading day before expiration, so gamma intensity is predetermined with respect to the expiration-day close. Open interest is read from the record dated on the expiration day because of the one-day reporting lag. An earlier version of the code used the previous report when a strike had no positive open interest on that record, which kept some closed positions alive. The correction changes the max-OI strike in 900 of 422,729 stock-expirations (0.2\%) and leaves the main pinning estimate at 3.6~pp.
+\item \textbf{Timing of option inputs.} Open interest, implied volatility and the underlying price used for gamma all describe the close of the trading day before expiration, so gamma intensity is predetermined with respect to the expiration-day close. Open interest is read from the record dated on the expiration day because of the one-day reporting lag. An earlier version of the code used the previous report when a strike had no positive open interest on that record, which kept some closed positions alive. The correction changes the max-OI strike in 893 of 418,672 stock-expirations (0.2\%, early-close days excluded) and leaves the main pinning estimate at 3.6~pp.
 \item \textbf{Missing data.} The closing midpoint is missing for under 0.1\% of stock-days and the next-day open for 1--4\%.
 \item \textbf{Replication.} The code in the accompanying repository rebuilds every table and figure from the raw WRDS tables.
 \end{itemize}
