@@ -2,9 +2,10 @@
 
 Input: ~/essay_data/cboe/frame_2022h2.parquet (11a) and codes.txt (11, one character per treated stock-day in the
 order of keys_2022h2.csv grouped by ticker): market makers' net position at K* (5 classes), sign of customers' net
-opening flow at K* over E-5..E-1, and whether the series was first observed after 6 July 2022.
+opening flow at K* over E-5..E-1. The market makers' figure is a cumulated flow on one exchange, not an inventory.
 Output: ~/essay_data/results/table8_cboe.json (Table 5 of the paper)
 """
+import hashlib
 import json
 import os
 import warnings
@@ -21,14 +22,14 @@ T = X[X.is_exp].copy()
 order = []
 for t, g in T[["ticker"]].groupby("ticker", sort=True):
     order += list(g.index)
-codes = open(W + "codes.txt").read().strip()
+khash, codes = open(W + "codes.txt").read().split()
+assert khash == hashlib.md5(open(W + "keys.txt").read().encode()).hexdigest(), "codes were built from other keys"
 assert len(codes) == len(order) == len(T)
 alpha = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 dec = pd.DataFrame({"v": [alpha.index(ch) if ch != "Z" else np.nan for ch in codes]}, index=order)
 dec["mq"] = dec.v // 6 - 2
 dec["cq"] = (dec.v % 6) // 2 - 1
-dec["cov"] = dec.v % 2
-T = T.join(dec[["mq", "cq", "cov"]])
+T = T.join(dec[["mq", "cq"]])
 T = T[T.mq.notna()].copy()
 T["mm_long"] = (T.mq > 0).astype(float)
 T["mm_short"] = (T.mq < 0).astype(float)
@@ -66,7 +67,6 @@ def run(name, dep, exog, df, entity=True):
 
 for dep in ["pin25", "pin10"]:
     run(f"{dep}_mmlong", dep, ["oir", "mm_long", "oir_mmlong"], T)
-    run(f"{dep}_mmlong_cov", dep, ["oir", "mm_long", "oir_mmlong"], T[T["cov"] == 1])
     run(f"{dep}_mmlong_dateFE", dep, ["oir", "mm_long", "oir_mmlong"], T, entity=False)
 json.dump(res, open(OUT + "table8_cboe.json", "w"), indent=1, default=float)
 print(json.dumps(res["panelA"], indent=1))

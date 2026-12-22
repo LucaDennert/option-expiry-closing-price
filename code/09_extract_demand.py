@@ -35,7 +35,7 @@ def main():
                                where date = exdate and open_interest > 0
                                group by 1, 2, 3),
                          k as (select distinct on (secid, exdate) secid, exdate, strike_price
-                               from e order by secid, exdate, oi desc)"""
+                               from e order by secid, exdate, oi desc, strike_price)"""
         q1 = f"""{kstar}
                  select o.secid, o.date, o.exdate, o.strike_price/1000.0 as k, o.cp_flag,
                         sum(o.open_interest) oi, avg(o.impl_volatility) iv, max(o.ss_flag) ss

@@ -30,7 +30,8 @@ OUT = os.path.expanduser("~/essay_data/results/")
 CTRL = ["lmcap", "ladv", "hs_bp", "vol20"]
 CTRL_PRE = ["lmcap_l", "ladv", "vol20"]  # predetermined controls only (no same-day spread)
 COLS = ["permno", "date", "prc", "mid_q", "hs_rel", "auc_proxy", "r_on", "r_cc_prev", "adv20", "vol20", "dlycap",
-        "dlyvol", "optionable", "is_exp", "gam_int", "k_maxoi", "oi_maxk", "ei"]
+        "dlyvol", "optionable", "is_exp", "gam_int", "k_maxoi", "oi_maxk", "ei",
+        "no_report", "gam_int30", "sig_atm", "k_old"]
 # NYSE early closes (13:00) in the sample period
 EARLY = pd.to_datetime(["2016-11-25", "2017-07-03", "2017-11-24", "2018-07-03", "2018-11-23", "2018-12-24",
                         "2019-07-03", "2019-11-29", "2019-12-24", "2020-11-27", "2020-12-24", "2021-11-26",
@@ -70,6 +71,8 @@ def run(res, name, dep, exog, df, fe="date", extra_fe=None):
 # ------------------------------------------------------------------ sample
 D = pd.concat([pd.read_parquet(P + f"panel_{y}.parquet", columns=COLS) for y in range(2016, 2026)])
 D = D[D.date <= "2025-08-29"]
+ALLDAYS = pd.to_datetime(D.date.unique())
+D = D[~D.no_report]
 D["prc_prev"] = D.prc / np.exp(D.r_cc_prev)
 D = D[(D.prc_prev > 5) & D.mid_q.notna() & D.adv20.notna()]
 D = D.sort_values(["permno", "date"])
@@ -85,7 +88,7 @@ D["hs_bp"] = D.hs_rel * 1e4
 D["shvol20"] = D.groupby("permno").dlyvol.transform(lambda x: x.shift(1).rolling(20, min_periods=10).mean())
 
 F = D[((D.dow == 4) | D.exp_day) & ~D.date.isin(EARLY)].copy()
-F["gi"] = F.gam_int.where(F.is_exp, 0).fillna(0)
+F["gi"] = F.gam_int.where(F.is_exp, 0)  # missing when gamma cannot be measured
 F["gir"] = 0.0
 F.loc[F.is_exp, "gir"] = F[F.is_exp].groupby("date").gi.rank(pct=True)
 F["expx"] = F.is_exp.astype(float)
@@ -155,13 +158,14 @@ for y in range(2016, 2026):
 P = pd.concat(P)
 A = pd.concat(A)
 # one row per secid-exdate-date at K*: call+put OI, mean IV, adjusted flag
-Q = P.groupby(["secid", "exdate", "date"]).agg(oi=("oi", "sum"), iv=("iv", "mean"),
+Q = P.groupby(["secid", "exdate", "date"]).agg(oi=("oi", lambda v: v.sum(min_count=1)), iv=("iv", "mean"),
                                                k=("k", "first"), ss=("ss", "max")).reset_index()
-Q = Q[Q.groupby(["secid", "exdate"]).date.transform("max") == Q.exdate]  # path must end on the expiration date
-Q = Q.sort_values(["secid", "exdate", "date"])
-Q["pos"] = Q.groupby(["secid", "exdate"]).cumcount(ascending=False)  # 0 = expiration date, 1 = E-1, ...
+# pos = trading sessions before expiration (0 = expiration day, 1 = E-1, ...), from the CRSP calendar
+SESS = {d: n for n, d in enumerate(sorted(ALLDAYS))}
+Q = Q[Q.date.isin(SESS) & Q.exdate.isin(SESS)]
+Q["pos"] = Q.exdate.map(SESS) - Q.date.map(SESS)
 # OI is reported with a one-day lag: the report on date d is the position at the close of d-1.
-oi_end = Q[Q.pos == 0][["secid", "exdate", "oi"]].rename(columns={"oi": "oi_end"})      # close of E-1
+oi_end = Q[Q.pos == 0][["secid", "exdate", "oi", "k"]].rename(columns={"oi": "oi_end", "k": "k_path"})      # close of E-1
 oi_beg = Q[Q.pos == 5][["secid", "exdate", "oi"]].rename(columns={"oi": "oi_beg"})      # close of E-6
 iv_end = Q[Q.pos == 1][["secid", "exdate", "iv"]].rename(columns={"iv": "iv_end"})      # close of E-1
 iv_beg = Q[Q.pos == 6][["secid", "exdate", "iv"]].rename(columns={"iv": "iv_beg"})      # close of E-6
@@ -176,10 +180,12 @@ Dm["adj_share"] = Dm.oi_adj / Dm.oi_all
 Dm["adj_k"] = Dm.ss_k.astype(str).ne("0")
 Dm = Dm.merge(lk, on="secid")
 Dm = Dm[(Dm.exdate >= Dm.sdate) & (Dm.exdate <= Dm.edate)].drop_duplicates(["permno", "exdate"])
-Dm = Dm.rename(columns={"exdate": "date"})[["permno", "date", "d_oi", "d_iv", "d_iv_rel", "adj_share", "adj_k"]]
+Dm = Dm.rename(columns={"exdate": "date"})[["permno", "date", "d_oi", "d_iv", "d_iv_rel", "adj_share", "adj_k",
+                                              "k_path"]]
 S = S.merge(Dm, on=["permno", "date"], how="left")
+S.loc[S.is_exp & (S.k_path != S.kstar), ["d_oi", "d_iv", "d_iv_rel"]] = np.nan  # same strike as the pinning test
 T = S[S.is_exp].copy()
-res["demand_coverage"] = {"n_treated": int(len(T)), "with_d_oi": int(T.d_oi.notna().sum()),
+res["demand_coverage"] = {"strike_mismatch": int((T.k_path != T.kstar).sum()), "n_treated": int(len(T)), "with_d_oi": int(T.d_oi.notna().sum()),
                           "with_d_iv": int(T.d_iv_rel.notna().sum()),
                           "share_oi_built": float((T.d_oi > 0).mean()),
                           "median_adj_share": float(T.adj_share.median()),

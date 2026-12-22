@@ -30,7 +30,8 @@ OUT = os.path.expanduser("~/essay_data/results/")
 CTRL = ["lmcap", "ladv", "hs_bp", "vol20"]
 CTRL_PRE = ["lmcap_l", "ladv", "vol20"]  # predetermined controls only (no same-day spread)
 COLS = ["permno", "date", "prc", "mid_q", "hs_rel", "auc_proxy", "r_on", "r_cc_prev", "adv20", "vol20", "dlycap",
-        "dlyvol", "optionable", "is_exp", "gam_int", "k_maxoi", "oi_maxk", "ei"]
+        "dlyvol", "optionable", "is_exp", "gam_int", "k_maxoi", "oi_maxk", "ei",
+        "no_report", "gam_int30", "sig_atm", "k_old"]
 # NYSE early closes (13:00) in the sample period
 EARLY = pd.to_datetime(["2016-11-25", "2017-07-03", "2017-11-24", "2018-07-03", "2018-11-23", "2018-12-24",
                         "2019-07-03", "2019-11-29", "2019-12-24", "2020-11-27", "2020-12-24", "2021-11-26",
@@ -70,6 +71,7 @@ def run(res, name, dep, exog, df, fe="date", extra_fe=None):
 # ------------------------------------------------------------------ sample
 D = pd.concat([pd.read_parquet(P + f"panel_{y}.parquet", columns=COLS) for y in range(2016, 2026)])
 D = D[D.date <= "2025-08-29"]
+D = D[~D.no_report]
 D["prc_prev"] = D.prc / np.exp(D.r_cc_prev)
 D = D[(D.prc_prev > 5) & D.mid_q.notna() & D.adv20.notna()]
 D = D.sort_values(["permno", "date"])
@@ -85,7 +87,7 @@ D["hs_bp"] = D.hs_rel * 1e4
 D["shvol20"] = D.groupby("permno").dlyvol.transform(lambda x: x.shift(1).rolling(20, min_periods=10).mean())
 
 F = D[((D.dow == 4) | D.exp_day) & ~D.date.isin(EARLY)].copy()
-F["gi"] = F.gam_int.where(F.is_exp, 0).fillna(0)
+F["gi"] = F.gam_int.where(F.is_exp, 0)  # missing when gamma cannot be measured
 F["gir"] = 0.0
 F.loc[F.is_exp, "gir"] = F[F.is_exp].groupby("date").gi.rank(pct=True)
 F["expx"] = F.is_exp.astype(float)

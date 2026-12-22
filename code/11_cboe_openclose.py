@@ -1,8 +1,8 @@
 """Step 11 - Cboe Open-Close Volume Summary (C1, 1-minute files, July-December 2022): local processing.
 
 The Cboe files are licensed to the author and are not in the repository. Input folder (DataShop SFTP download):
-  daily/     Cboe_OpenClose_YYYY-MM-DD_16_59_*.csv.gz  one file per trading day; the files are cumulative within
-             the day, so the 16:59 file holds the day's totals
+  daily/     Cboe_OpenClose_YYYY-MM-DD_HH_MM_*.csv.gz  the last file of each trading day (16:59; earlier on the early
+             close of 25 November); the files are cumulative within the day, so it holds the day's totals
   intraday/  the 15:00-16:09 one-minute files of the six monthly expirations (not used in the paper)
 Steps
   1. daily flows per stock-option series: volume by origin (customer, professional customer, firm, broker-dealer)
@@ -46,6 +46,10 @@ D = pd.concat(out, ignore_index=True)
 D["date"] = pd.to_datetime(D.date)
 D["expd"] = pd.to_datetime(D.exp.astype(str))
 days = np.array(sorted(D.date.unique()))
+cal = pd.bdate_range("2022-07-01", "2022-12-30").difference(
+    pd.to_datetime(["2022-07-04", "2022-09-05", "2022-11-24", "2022-12-26"]))
+missing = cal.difference(pd.DatetimeIndex(days))
+assert len(missing) == 0, f"missing daily files: {list(missing.date)}"
 D["td"] = np.searchsorted(days, D.expd.values) - D.date.map({d: i for i, d in enumerate(days)}).values
 
 # 2. per series
@@ -60,8 +64,9 @@ A = S.groupby(["und", "exp", "K"]).agg(mm_cum_pre=("mm_cum_pre", "sum"), cust_op
                                        first_seen=("first_seen", "min")).reset_index()
 
 # 3. match and encode (keys.txt: TICKER:MMDD=K,...|..., in the order produced on WRDS)
+keytext = open(KEYS).read()
 rows = []
-for blk in open(KEYS).read().strip().split("|"):
+for blk in keytext.split("|"):
     t, rest = blk.split(":", 1)
     for it in rest.split(","):
         dd, kk = it.split("=")
@@ -81,5 +86,5 @@ def code(r):
 
 
 s = "".join(code(r) for r in M.itertuples())
-open("codes.txt", "w").write(s)
+open("codes.txt", "w").write(hashlib.md5(keytext.encode()).hexdigest() + " " + s)  # 11b checks the hash of the keys
 print(len(s), "matched", M.mm_cum_pre.notna().sum(), "md5", hashlib.md5(s.encode()).hexdigest())

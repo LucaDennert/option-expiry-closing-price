@@ -32,7 +32,7 @@ def build_year(y):
         s[c] = s[c].astype("float64")
     s["date"] = pd.to_datetime(s.date)
     s["exdate"] = pd.to_datetime(s.exdate)
-    s["dte"] = (s.exdate - s.date).dt.days
+    s["on_e"] = s.date == s.exdate  # otherwise the row is from the previous trading session
 
     sec = pd.read_parquet(R + "om_securd.parquet")[["secid", "issue_type"]]
     sec["secid"] = sec.secid.astype("float64")
@@ -40,18 +40,19 @@ def build_year(y):
     s = s[s.issue_type == "0"]  # common stocks only
 
     key3 = ["secid", "exdate", "k"]
-    e0 = s[s.dte == 0].pivot_table(index=key3, columns="cp_flag", values="oi", aggfunc="sum")
+    # Open interest: the report of the expiration day only (= position at the previous close). Zeros are zeros; the
+    # previous report is never used in its place. It is kept only to count how often the first version's rule differed.
+    e0 = s[s.on_e].pivot_table(index=key3, columns="cp_flag", values="oi", aggfunc="sum")
     e0 = e0.rename(columns={"C": "oi_c", "P": "oi_p"})
-    e1 = s[s.dte == 1]
+    e1 = s[~s.on_e]
     iv1 = e1.groupby(key3).iv.mean().rename("iv")
     oi1 = e1.pivot_table(index=key3, columns="cp_flag", values="oi", aggfunc="sum")
     oi1 = oi1.rename(columns={"C": "oi_c1", "P": "oi_p1"})
-    g = e0.join(oi1, how="outer").join(iv1, how="left").reset_index()
-    for c in ["oi_c", "oi_p"]:
-        g[c] = g[c].fillna(g[c + "1"])  # fall back to the E-1 report if the expiry-day row is missing
+    g = e0.join(oi1, how="outer").join(iv1, how="left").sort_index().reset_index()
+    g["reported"] = g.oi_c.notna() | g.oi_p.notna()
+    old = sum(g[c].where(g[c] > 0).fillna(g[c + "1"]).fillna(0) for c in ["oi_c", "oi_p"])
+    g["oi_old"] = old
     g = g.drop(columns=["oi_c1", "oi_p1"]).fillna({"oi_c": 0, "oi_p": 0})
-
-    # underlying close on the trading day before expiration
     px = pd.read_parquet(R + f"om_secprd_{y}.parquet")[["secid", "date", "close"]]
     px["secid"] = px.secid.astype("float64")
     px["date"] = pd.to_datetime(px.date)
@@ -71,6 +72,8 @@ def build_year(y):
     g["dg_c"] = g.gam * g.oi_c * 100 * g.S ** 2 * 0.01  # dollar gamma for a 1% move
     g["dg_p"] = g.gam * g.oi_p * 100 * g.S ** 2 * 0.01
     g["oi_t"] = g.oi_c + g.oi_p
+    g["dg30"] = bs_gamma(g.S, g.k, 0.30) * g.oi_t * 100 * g.S ** 2 * 0.01  # same volatility for every stock
+    g["oi_cov"] = g.oi_t.where(g.sig.notna(), 0)
     g.to_parquet(P + f"strikes_exp_{y}.parquet", index=False)
 
     key = ["secid", "exdate"]
@@ -80,15 +83,18 @@ def build_year(y):
     e = g.groupby(key).agg(
         S=("S", "first"), prev_date=("prev_date", "first"), n_k=("k", "size"), oi_tot=("oi_t", "sum"),
         dg_c=("dg_c", "sum"), dg_p=("dg_p", "sum"), sig_atm=("iv_atm", "first"),
-        gam_missing_share=("sig", lambda x: x.isna().mean()),
+        dg30=("dg30", "sum"), oi_cov=("oi_cov", "sum"), reported=("reported", "max"), oi_old=("oi_old", "sum"),
     )
     e["k_maxoi"] = g.loc[imax.values, "k"].values
     e["oi_maxk"] = g.loc[imax.values, "oi_t"].values
     e["sh_maxoi"] = e.oi_maxk / e.oi_tot.clip(lower=1)
+    e["k_old"] = g.loc[g.groupby(key).oi_old.idxmax().values, "k"].values  # strike chosen by the first version's rule
+    e["gam_ok"] = e.oi_cov >= 0.9 * e.oi_tot  # enough implied volatilities to measure gamma
     e["k_near"] = g.loc[inear.values, "k"].values
     e = e.reset_index()
     typ = s.groupby(key).ei.agg(lambda x: x.dropna().iloc[0] if x.notna().any() else "std").rename("ei")
     e = e.merge(typ.reset_index(), on=key, how="left")
+    e = e[(e.oi_tot > 0) | (~e.reported & (e.oi_old > 0))]  # listed chains without open interest are not expirations
     e.to_parquet(P + f"expiry_level_{y}.parquet", index=False)
     return len(g), len(e)
 

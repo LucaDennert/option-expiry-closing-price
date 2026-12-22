@@ -69,7 +69,9 @@ def panel_year(y):
 
     d = d.merge(sd, on=["permno", "date"], how="left").merge(e, on=["permno", "date"], how="left")
     d["optionable"] = d.oi_all.fillna(0) > 0
-    d["is_exp"] = d.n_k.notna()
+    # a chain that had open interest but no report on the expiration day is neither treated nor a control
+    d["no_report"] = d.n_k.notna() & (d.reported != True)  # noqa: E712
+    d["is_exp"] = d.n_k.notna() & ~d.no_report
 
     sp = pd.read_parquet(R + "crsp_sp500list.parquet")
     for c in ["mbrstartdt", "mbrenddt"]:
@@ -81,9 +83,13 @@ def panel_year(y):
     d["sp500"] = d.sp500.fillna(False)
 
     d["gam_int"] = (d.dg_c.fillna(0) + d.dg_p.fillna(0)) / d.adv20
+    d.loc[d.is_exp & (d.gam_ok != True), "gam_int"] = np.nan  # noqa: E712  (unknown gamma is not low gamma)
+    d["gam_int30"] = d.dg30.fillna(0) / d.adv20
     d["dist_maxoi"] = (d.k_maxoi - d.mid_q) / d.mid_q
     d.to_parquet(P + f"panel_{y}.parquet", index=False)
-    return len(d), int(d.is_exp.sum())
+    x = d[d.is_exp & (d.date <= "2025-08-29")]
+    return dict(rows=len(d), treated=len(x), no_report=int(d.no_report.sum()), gamma_missing=int(x.gam_int.isna().sum()),
+                kstar_changed=int((x.k_maxoi != x.k_old).sum()), oi_changed=int((x.oi_tot != x.oi_old).sum()))
 
 
 if __name__ == "__main__":

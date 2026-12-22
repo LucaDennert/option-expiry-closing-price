@@ -20,7 +20,8 @@ os.makedirs(OUT, exist_ok=True)
 CTRL = ["lmcap", "ladv", "hs_bp", "vol20"]
 COLS = ["permno", "date", "prc", "dlyopen", "mid_q", "hs_rel", "auc_proxy", "r_on", "r_cc_prev", "adv20",
         "vol20", "rv_hl", "dlycap", "optionable", "is_exp", "sp500", "gam_int", "dist_maxoi", "k_maxoi",
-        "S", "oi_tot", "ei", "n_k", "dg_c", "dg_p", "secid"]
+        "S", "oi_tot", "ei", "n_k", "dg_c", "dg_p", "secid",
+        "no_report", "gam_int30", "sig_atm", "k_old"]
 
 
 def wins(s, p=0.01):
@@ -40,6 +41,7 @@ def run(res, name, dep, exog, df):
 # ---------------------------------------------------------------- sample
 D = pd.concat([pd.read_parquet(P + f"panel_{y}.parquet", columns=COLS) for y in range(2016, 2026)])
 D = D[D.date <= "2025-08-29"]
+D = D[~D.no_report]
 D["prc_prev"] = D.prc / np.exp(D.r_cc_prev)
 D = D[(D.prc_prev > 5) & D.mid_q.notna() & D.adv20.notna()]
 D["dow"] = D.date.dt.dayofweek
@@ -55,7 +57,7 @@ D["hs_bp"] = D.hs_rel * 1e4
 
 # Fridays (+ Thursdays on which options expire)
 F = D[(D.dow == 4) | D.exp_day].copy()
-F["gi"] = F.gam_int.where(F.is_exp, 0).fillna(0)
+F["gi"] = F.gam_int.where(F.is_exp, 0)  # missing when gamma cannot be measured
 F["gir"] = 0.0
 F.loc[F.is_exp, "gir"] = F[F.is_exp].groupby("date").gi.rank(pct=True)  # rank among same-day expirations
 F["expx"] = F.is_exp.astype(float)

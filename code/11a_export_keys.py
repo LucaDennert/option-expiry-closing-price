@@ -5,6 +5,7 @@ attaches the OptionMetrics ticker in force on each date, and writes
   ~/essay_data/cboe/frame_2022h2.parquet  (treated and placebo stock-days, all regressors)
   ~/essay_data/cboe/keys_2022h2.csv       (ticker, expiration date, K*, OI at K*) for the treated stock-days
 """
+import hashlib
 import os
 
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "10_demand_tests.py")).read()
@@ -28,4 +29,10 @@ X.to_parquet(W + "frame_2022h2.parquet")
 K = X[X.is_exp][["ticker", "date", "kstar", "oi_k"]].copy()
 K["date"] = K.date.dt.strftime("%Y%m%d")
 K.to_csv(W + "keys_2022h2.csv", index=False)
+blocks = []  # compact key string read by 11, in the order in which 11b and 12 decode the codes
+for t, g in X[X.is_exp].groupby("ticker", sort=True):
+    blocks.append(t + ":" + ",".join(f"{d:%m%d}={k:g}" for d, k in zip(g.date, g.kstar)))
+keys = "|".join(blocks)
+open(W + "keys.txt", "w").write(keys)
+print("keys md5", hashlib.md5(keys.encode()).hexdigest(), len(keys))
 print("saved", X.shape, K.shape, flush=True)

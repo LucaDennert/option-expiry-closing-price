@@ -49,13 +49,19 @@ def main():
         save(db.raw_sql(q), f"crsp_dsf_{y}")
 
     for y in YEARS_OM:
-        # contracts 0-1 days from expiration, aggregated by underlying, date, expiry, strike and call/put
-        q1 = f"""select secid, date, exdate, strike_price/1000.0 as k, cp_flag,
-                        max(expiry_indicator) as ei, max(am_settlement) as am,
-                        sum(open_interest) oi, sum(open_interest*gamma*contract_size) goi,
-                        sum(volume) vol, avg(impl_volatility) iv, avg(delta) delta
-                 from optionm.opprcd{y}
-                 where exdate - date between 0 and 1 and open_interest > 0
+        # expiring contracts on the expiration day and on the previous trading session, by underlying, expiry, strike
+        # and call/put. Reports of zero open interest are kept: a missing row and a closed position are different things.
+        days = pd.concat([pd.read_parquet(os.path.join(OUT, f"crsp_dsf_{yy}.parquet"), columns=["date"])
+                          for yy in (y - 1, y)]).date.drop_duplicates()
+        days = pd.Series(pd.to_datetime(days)).sort_values().reset_index(drop=True)
+        cal = pd.DataFrame({"e": days, "p": days.shift(1)}).dropna()
+        cal = cal[(cal.e.dt.year == y) & (cal.p.dt.year == y)]  # no expiration falls on the first session of a year
+        vals = ",".join(f"(DATE '{r.e:%Y-%m-%d}', DATE '{r.p:%Y-%m-%d}')" for r in cal.itertuples())
+        q1 = f"""with c(e, p) as (values {vals})
+                 select o.secid, o.date, o.exdate, o.strike_price/1000.0 as k, o.cp_flag,
+                        max(o.expiry_indicator) as ei, max(o.am_settlement) as am,
+                        sum(o.open_interest) oi, sum(o.volume) vol, avg(o.impl_volatility) iv, avg(o.delta) delta
+                 from optionm.opprcd{y} o join c on o.exdate = c.e and o.date in (c.e, c.p)
                  group by 1,2,3,4,5"""
         save(db.raw_sql(q1), f"om_nearexp_strikes_{y}")
 

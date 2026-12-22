@@ -28,7 +28,7 @@ def main():
                            where date = exdate and open_interest > 0
                            group by 1, 2, 3),
                      k as (select distinct on (secid, exdate) secid, exdate, strike_price
-                           from e order by secid, exdate, oi desc)
+                           from e order by secid, exdate, oi desc, strike_price)
                 select o.secid, o.date, o.exdate, avg(o.impl_volatility) iv_near, count(o.impl_volatility) n
                 from optionm.opprcd{y} o join k
                   on o.secid = k.secid and o.exdate = k.exdate

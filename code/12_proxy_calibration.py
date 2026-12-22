@@ -6,6 +6,7 @@ Inputs: the pinning sample of 10_demand_tests.py (its code up to the demand-grou
         ~/essay_data/cboe/frame_2022h2.parquet (11a) and codes.txt (11).
 Output: ~/essay_data/results/table9_calibration.json
 """
+import hashlib
 import json
 import os
 
@@ -22,8 +23,8 @@ out = {}
 Pc = P.copy()
 Pc["oi"] = Pc.oi.astype("float64")
 C = Pc.pivot_table(index=["secid", "exdate", "date"], columns="cp_flag", values="oi", aggfunc="sum").reset_index()
-C = C[C.groupby(["secid", "exdate"]).date.transform("max") == C.exdate].sort_values(["secid", "exdate", "date"])
-C["pos"] = C.groupby(["secid", "exdate"]).cumcount(ascending=False)
+C = C[C.date.isin(SESS) & C.exdate.isin(SESS)]
+C["pos"] = C.exdate.map(SESS) - C.date.map(SESS)
 c_end = C[C.pos == 0][["secid", "exdate", "C", "P"]].rename(columns={"C": "c_end", "P": "p_end"})
 c_beg = C[C.pos == 5][["secid", "exdate", "C", "P"]].rename(columns={"C": "c_beg", "P": "p_beg"})
 CC = c_end.merge(c_beg, on=["secid", "exdate"])
@@ -39,11 +40,9 @@ for y in range(2016, 2026):
     n["exdate"] = pd.to_datetime(n.exdate)
     N.append(n)
 N = pd.concat(N)
-# implied volatility is not reported on the expiration day itself, so the path ends at E-1: keep dates before the
-# expiration, require the last one to be within four calendar days of it, and count back from it (1 = E-1, 6 = E-6)
-N = N[N.date < N.exdate]
-N = N[(N.exdate - N.groupby(["secid", "exdate"]).date.transform("max")).dt.days <= 4].sort_values(["secid", "exdate", "date"])
-N["pos"] = N.groupby(["secid", "exdate"]).cumcount(ascending=False) + 1
+# trading sessions before expiration; implied volatility is not reported on the expiration day itself (1 = E-1, 6 = E-6)
+N = N[N.date.isin(SESS) & N.exdate.isin(SESS)]
+N["pos"] = N.exdate.map(SESS) - N.date.map(SESS)
 n_end = N[N.pos == 1][["secid", "exdate", "iv_near"]].rename(columns={"iv_near": "ivn_end"})
 n_beg = N[N.pos == 6][["secid", "exdate", "iv_near"]].rename(columns={"iv_near": "ivn_beg"})
 NN = n_end.merge(n_beg, on=["secid", "exdate"])
@@ -70,7 +69,8 @@ XT = X[X.is_exp].copy()
 order = []
 for t, g in XT[["ticker"]].groupby("ticker", sort=True):
     order += list(g.index)
-codes = open(W + "codes.txt").read().strip()
+khash, codes = open(W + "codes.txt").read().split()
+assert khash == hashlib.md5(open(W + "keys.txt").read().encode()).hexdigest(), "codes were built from other keys"
 assert len(codes) == len(order) == len(XT)
 alpha = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 dec = pd.DataFrame({"v": [alpha.index(ch) if ch != "Z" else np.nan for ch in codes]}, index=order)
