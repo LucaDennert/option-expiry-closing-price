@@ -22,9 +22,7 @@ out = {}
 # ------------------------------------------------------------------ candidate (c): calls vs puts in the OI added
 Pc = P.copy()
 Pc["oi"] = Pc.oi.astype("float64")
-C = Pc.pivot_table(index=["secid", "exdate", "date"], columns="cp_flag", values="oi", aggfunc="sum").reset_index()
-C = C[C.date.isin(SESS) & C.exdate.isin(SESS)]
-C["pos"] = C.exdate.map(SESS) - C.date.map(SESS)
+C = Pc.pivot_table(index=["secid", "exdate", "date", "pos"], columns="cp_flag", values="oi", aggfunc="sum").reset_index()
 c_end = C[C.pos == 0][["secid", "exdate", "C", "P"]].rename(columns={"C": "c_end", "P": "p_end"})
 c_beg = C[C.pos == 5][["secid", "exdate", "C", "P"]].rename(columns={"C": "c_beg", "P": "p_beg"})
 CC = c_end.merge(c_beg, on=["secid", "exdate"])
@@ -41,8 +39,7 @@ for y in range(2016, 2026):
     N.append(n)
 N = pd.concat(N)
 # trading sessions before expiration; implied volatility is not reported on the expiration day itself (1 = E-1, 6 = E-6)
-N = N[N.date.isin(SESS) & N.exdate.isin(SESS)]
-N["pos"] = N.exdate.map(SESS) - N.date.map(SESS)
+N["pos"] = SESS.reindex(N.exdate).values - SESS.reindex(N.date).values
 n_end = N[N.pos == 1][["secid", "exdate", "iv_near"]].rename(columns={"iv_near": "ivn_end"})
 n_beg = N[N.pos == 6][["secid", "exdate", "iv_near"]].rename(columns={"iv_near": "ivn_beg"})
 NN = n_end.merge(n_beg, on=["secid", "exdate"])

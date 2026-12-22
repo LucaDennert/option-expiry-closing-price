@@ -120,7 +120,7 @@ for lab, cond in [("std", (~S.is_exp) | (S.ei == "std")), ("weekly", (~S.is_exp)
 json.dump(res, open(OUT + "table2_pinning.json", "w"), indent=1)
 
 # Figure 1 data: pin25 by gamma-intensity quintile (expirations) and placebo rate
-x = S[S.is_exp].copy()
+x = S[S.is_exp & S.gir.notna()].copy()
 x["q"] = np.ceil(x.gir * 5).clip(1, 5).astype(int)
 fig = x.groupby("q").agg(pin25=("pin25", "mean"), n=("pin25", "size"), gi_med=("gi", "median"))
 fig.loc["placebo"] = [S[~S.is_exp].pin25.mean(), (~S.is_exp).sum(), np.nan]

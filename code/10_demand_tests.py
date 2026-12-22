@@ -157,13 +157,16 @@ for y in range(2016, 2026):
     A.append(a)
 P = pd.concat(P)
 A = pd.concat(A)
-# one row per secid-exdate-date at K*: call+put OI, mean IV, adjusted flag
-Q = P.groupby(["secid", "exdate", "date"]).agg(oi=("oi", lambda v: v.sum(min_count=1)), iv=("iv", "mean"),
-                                               k=("k", "first"), ss=("ss", "max")).reset_index()
 # pos = trading sessions before expiration (0 = expiration day, 1 = E-1, ...), from the CRSP calendar
-SESS = {d: n for n, d in enumerate(sorted(ALLDAYS))}
-Q = Q[Q.date.isin(SESS) & Q.exdate.isin(SESS)]
-Q["pos"] = Q.exdate.map(SESS) - Q.date.map(SESS)
+SESS = pd.Series(range(len(ALLDAYS)), index=pd.DatetimeIndex(ALLDAYS).sort_values())
+P["pos"] = SESS.reindex(P.exdate).values - SESS.reindex(P.date).values
+P = P[P.pos.isin([0, 1, 5, 6])].copy()
+P["ss"] = P.ss.astype(str).ne("0").astype(int)
+# one row per secid-exdate-session at K*: call+put OI, mean IV, adjusted flag
+gq = P.groupby(["secid", "exdate", "date", "pos"])
+Q = gq.agg(iv=("iv", "mean"), k=("k", "first"), ss=("ss", "max"))
+Q["oi"] = gq.oi.sum(min_count=1)
+Q = Q.reset_index()
 # OI is reported with a one-day lag: the report on date d is the position at the close of d-1.
 oi_end = Q[Q.pos == 0][["secid", "exdate", "oi", "k"]].rename(columns={"oi": "oi_end", "k": "k_path"})      # close of E-1
 oi_beg = Q[Q.pos == 5][["secid", "exdate", "oi"]].rename(columns={"oi": "oi_beg"})      # close of E-6
@@ -177,7 +180,7 @@ Dm["d_oi"] = (Dm.oi_end - Dm.oi_beg) / Dm.oi_end          # share of final OI ad
 Dm["d_iv"] = Dm.iv_end - Dm.iv_beg
 Dm["d_iv_rel"] = Dm.d_iv - Dm.groupby("exdate").d_iv.transform("median")  # net of the market-wide change
 Dm["adj_share"] = Dm.oi_adj / Dm.oi_all
-Dm["adj_k"] = Dm.ss_k.astype(str).ne("0")
+Dm["adj_k"] = Dm.ss_k > 0
 Dm = Dm.merge(lk, on="secid")
 Dm = Dm[(Dm.exdate >= Dm.sdate) & (Dm.exdate <= Dm.edate)].drop_duplicates(["permno", "exdate"])
 Dm = Dm.rename(columns={"exdate": "date"})[["permno", "date", "d_oi", "d_iv", "d_iv_rel", "adj_share", "adj_k",

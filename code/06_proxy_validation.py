@@ -32,6 +32,10 @@ m["nbbo_post"] = eq(m.dlybid, m.best_bid_post, m.dlyask, m.best_ask_post)
 m["nbbo_first_post"] = eq(m.dlybid, m.bid_first, m.dlyask, m.ask_first)
 print(m.groupby("primaryexch")[["nbbo_pre", "nbbo_first_post", "nbbo_post"]].agg(["mean", "count"]).round(3))
 
+# The two quotes around 16:00 are often identical. Where they differ, which one does CRSP report?
+d = m[(m.best_bid_pre != m.bid_first) | (m.best_ask_pre != m.ask_first)]
+print("quotes differ:", d.groupby("primaryexch")[["nbbo_pre", "nbbo_first_post"]].agg(["mean", "count"]).round(3), sep="\n")
+
 n = cr[cr.primaryexch == "N"].merge(nyse, left_on="ticker", right_on="sym_root")
 n = n[n.dlybid > 0]
 print("NYSE: equal to last NYSE quote before 16:00:", eq(n.dlybid, n.bid, n.dlyask, n.ask).mean().round(3), len(n))
