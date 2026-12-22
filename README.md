@@ -14,6 +14,7 @@ dealer positions against Cboe Open-Close signed volume (C1, Jul-Dec 2022).
   (10-bp bins x volatility terciles), the open-interest gradient of the probability of closing within 0.25%
   of the strike is 3.6 pp steeper on expiration days than for a strike that does not expire (t = 6.1). On the range
   of open interest where the two groups overlap it is 1.9 pp (t = 2.6).
+- It is present in all three liquidity terciles (4.7, 3.5 and 5.1 pp), with no significant difference between them.
 - Most of it is there before the auction: 3.2 pp at the closing midpoint; the last step adds 0.4 pp (t = 1.4).
 - Among optionable stocks closing moves are about 0.3 bp smaller when options expire. Their relation with gamma
   disappears once implied volatility is controlled for.
@@ -35,8 +36,8 @@ code/
   01_extract.py            raw data from WRDS (CRSP v2 daily, OptionMetrics IvyDB US, link tables)
   02_build_expiries.py     open interest by strike, Black-Scholes gamma, max-OI strike per expiration
   03_build_panel.py        stock-day panel: closing-move proxy, overnight return, gamma intensity
-  04_checks.py             data checks (Appendix D)
-  05_analysis.py           first-pass results (Tables 1, 6, 11, 12) and data for Figure 1
+  04_checks.py             data checks (Appendix E)
+  05_analysis.py           first-pass results (Tables 1, 6, 11, 13) and data for Figure 1
   06_proxy_validation.py   CRSP closing quotes vs TAQ, 13 Feb 2009 (Appendix A)
   07_figure.py             Figure 1
   08_robustness.py         pinning with starting-distance controls and OI-based placebo gradient (Table 2),
@@ -54,7 +55,8 @@ code/
                            (Table 9; plan in results/calibration_plan.md)
   13_revision_checks.py    pinning at the closing midpoint (Table 3), average expiration effect (Table 4), implied
                            volatility (Table 5), common support of open interest
-  14_compact_results.py    drops nuisance coefficients and rounds the files in results/
+  15_liquidity_split.py    pinning by liquidity tercile (Table 12)
+  14_compact_results.py    drops nuisance coefficients and rounds the files in results/ (run last)
 results/                   estimation output (aggregate statistics only)
 paper/                     LaTeX source, bibliography, figure and compiled PDF
 ```
@@ -64,7 +66,7 @@ paper/                     LaTeX source, bibliography, figure and compiled PDF
 1. Run `code/01_extract.py` to `code/05_analysis.py`, then `08_robustness.py`, `08b_liquidity.py`, `09_extract_demand.py`, `10_demand_tests.py` and `11a_export_keys.py`, on the WRDS cloud (they read and write `~/essay_data/`).
    For Tables 8-9, download the Cboe Open-Close Volume Summary (C1, 1-minute, Jul-Dec 2022) from Cboe DataShop,
    run `11_cboe_openclose.py` locally with the keys from step 11a, copy `codes.txt` to `~/essay_data/cboe/`
-   and run `11b_cboe_tests.py`, `12a_extract_near_iv.py` and `12_proxy_calibration.py` on WRDS, then `13_revision_checks.py` and `14_compact_results.py`.
+   and run `11b_cboe_tests.py`, `12a_extract_near_iv.py` and `12_proxy_calibration.py` on WRDS, then `13_revision_checks.py`, `15_liquidity_split.py` and `14_compact_results.py`.
    Step 1 takes about one hour; the rest a few minutes.
 2. Copy `~/essay_data/results/*` into `results/`, then run `python code/07_figure.py`.
 3. Compile the paper: `cd paper && latexmk -pdf main.tex`.

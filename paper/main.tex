@@ -187,6 +187,8 @@ Figure~\ref{fig:pin} shows the raw pattern. In the top quintile of gamma intensi
 
 \paragraph{The attraction survives controls for starting distance, and the placebo has no positive gradient.} Table~\ref{tab:pinrob} reports the specifications of Section~\ref{sec:design} that remove the mechanical link between gamma and starting distance (early-close days excluded). Adding distance-by-volatility fixed effects lowers the gamma gradient from 4.7 to 3.4~pp ($t=6.3$): more than a quarter of the first-pass estimate reflected how close high-gamma stocks start to the strike. With OI intensity, which does not depend on the starting distance, the placebo gradient is \emph{negative} ($-1.4$~pp, $t=-3.8$): on Fridays without expiring options, stocks with more open interest at the next expiration's top strike are, if anything, less likely to close near it. On expiration days the gradient is 3.6~pp steeper ($t=6.1$), and 3.8~pp ($t=6.3$) when date fixed effects are interacted with size deciles. The same holds for the 0.10\% band. It also holds for stocks that start between 0.25\% and 1\% from $\Kstar$, which are outside the target band at the previous close and must move into it during the day (3.4~pp, $t=3.3$, column~5). On these estimates the top-OI expirations close within 0.25\% of $\Kstar$ about 2.5~pp more often than placebo stock-days with the same OI rank and starting distance ($-1.0+3.6$), a quarter of the 9.6\% placebo rate. Expiring and placebo strikes differ in how much open interest they carry, so part of the comparison rests on the functional form. Restricting each date to the range of OI intensity where the two groups overlap and ranking again within it leaves a smaller difference, 1.9~pp ($t=2.6$) for the 0.25\% band and 0.8~pp ($t=1.6$) for the 0.10\% band. The sign holds; the size of the effect depends on expirations with more open interest than the placebo strikes ever have.
 
+\paragraph{The effect is not confined to one type of stock.} The sample already excludes stocks without listed options, but it still ranges from small companies to the largest ones. Appendix~\ref{app:liq} splits it into three equal groups by dollar volume. The gradient is 4.7~pp in the least liquid group, 3.5 in the middle one and 5.1 in the most liquid one, with $t$-statistics between 3.4 and 4.4, and the difference between the top and the bottom group is not significant ($-0.4$~pp, $t=-0.2$). The model gives a reason to expect more pinning where the market is less deep, and the split does not show it. This is weak evidence against that prediction, because OI intensity is already scaled by volume and the difference is estimated imprecisely.
+
 \paragraph{The effect is local: it shows up in where prices land, not in an average pull.} The continuous measure, the reduction in distance to $\Kstar$ from the previous close to the close, gives a mixed answer. Its gamma gradient is positive (9~bp, $t=3.0$), but the OI-based difference between expiring and placebo stock-days is zero (0.2~bp, $t=0.0$). This measure is dominated by the large moves of stocks that drift away from the strike for reasons unrelated to hedging, while long-gamma hedging should act mainly on stocks that are already near the strike. The evidence therefore supports clustering of closes at the strike, the prediction of pinning models, rather than a uniform pull on all stocks with open interest.
 
 \begin{table}[ht]
@@ -235,7 +237,7 @@ Stock-days & 204,101 & 199,037 & 199,653 & 199,653 & 76,716 \\
 
 \paragraph{Most of the pinning is there before the auction.} The pinning tests use the official close, which is the end of a full day of trading. Table~\ref{tab:where} repeats the main specification (column~3 of Table~\ref{tab:pinrob}) with the closing midpoint in place of the closing price, and then with the difference between the two indicators, which measures how many stocks enter the band around $\Kstar$ in the last step minus how many leave it. At the midpoint the gradient is already 3.2~pp. The last step adds 0.4~pp ($t=1.4$), with a 95\% confidence interval from $-0.2$ to 0.9~pp. For the 0.10\% band the numbers are 2.3 and 0.2~pp. The pull towards the strike therefore works mainly through continuous trading, as it should if dealers adjust their hedge during the day as the delta converges, and the auction confirms a price that is already close to the strike.
 
-This reading depends on the quotes being recorded before the auction. On the one day on which I can check (Appendix~\ref{app:proxy}), where the last quote before 16:00 and the first quote after it differ, CRSP's quote matches the later one for about a fifth of the stocks. For those stocks the midpoint may already contain the auction price, which would bias the last step towards zero. A contamination of this size cannot turn 0.4 into a large share of 3.6, but only intraday data could settle the point.
+This reading depends on the quotes being recorded before the auction. On the one day on which I can check (Appendix~\ref{app:proxy}), where the last quote before 16:00 and the first quote after it differ, CRSP's quote matches the later one for about a fifth of the stocks. For those stocks the midpoint may already contain the auction price, which would bias the last step towards zero. A contamination of this size cannot turn 0.4 into a large share of 3.6. The result also holds for the most liquid third of the sample, where the median half-spread is 1~bp and the midpoint is measured precisely: 4.4 of 5.1~pp are present at the midpoint (Appendix~\ref{app:liq}). Only intraday data could settle the point.
 
 \begin{table}[ht]
 \centering
@@ -590,6 +592,47 @@ Stock-days & 105,642 & 105,642 & 204,101 & 204,101 \\
 \end{tabular}
 \begin{tablenotes}\footnotesize
 \item Linear probability models with stock and date fixed effects; controls: closing half-spread and 20-day volatility. $t$-statistics in parentheses, standard errors clustered by stock and date. First-pass specification; Table~\ref{tab:pinrob} removes the mechanical link between gamma and starting distance.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Pinning by liquidity}
+\label{app:liq}
+
+Table~\ref{tab:liq} divides the pinning sample within each date into three equal groups by average dollar volume over the previous 20 days. The groups were fixed before the split was computed, but after the main results were known. The specification is that of Table~\ref{tab:pinrob}, column~3, estimated separately in each group, so each group has its own fixed effects and the three gradients do not average to the full-sample estimate. The composition of the groups differs: the most liquid stocks often have weekly options, so three quarters of their stock-days are expirations, against one fifth in the least liquid group. The comparison with the placebo therefore rests on fewer observations at the top.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Pinning by liquidity tercile}
+\label{tab:liq}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\toprule
+ & Least liquid & Middle & Most liquid & Top $-$ bottom \\
+\midrule
+\multicolumn{5}{l}{\emph{Expiring $\times$ OI rank, within 0.25\% of $\Kstar$ (pp)}} \\
+Closing price & \textbf{4.7} & \textbf{3.5} & \textbf{5.1} & $-0.4$ \\
+ & $(4.4)$ & $(3.4)$ & $(3.5)$ & $(-0.2)$ \\
+Closing midpoint & \textbf{3.8} & \textbf{3.7} & \textbf{4.4} & $-0.2$ \\
+ & $(3.6)$ & $(3.6)$ & $(2.9)$ & $(-0.1)$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Expiring $\times$ OI rank, within 0.10\% of $\Kstar$ (pp)}} \\
+Closing price & \textbf{2.7} & \textbf{2.4} & \textbf{3.4} & 0.3 \\
+ & $(3.7)$ & $(3.2)$ & $(3.5)$ & $(0.3)$ \\
+Closing midpoint & \textbf{3.1} & \textbf{2.1} & \textbf{3.0} & $-0.1$ \\
+ & $(4.7)$ & $(2.8)$ & $(3.1)$ & $(-0.1)$ \\
+\midrule
+Median daily dollar volume (\$m) & 5.7 & 40.5 & 246.2 & \\
+Median market capitalisation (\$bn) & 0.9 & 4.6 & 33.4 & \\
+Median closing half-spread (bp) & 5.1 & 2.0 & 1.0 & \\
+Expiring stock-days & 14,017 & 20,714 & 50,402 & \\
+Placebo stock-days & 52,537 & 45,666 & 16,317 & \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Specification of Table~\ref{tab:pinrob}, column~3, by group. The open-interest rank is that of the full sample. The last column comes from a pooled regression in which the expiration indicator, the open-interest rank and their product are interacted with the groups, with common fixed effects, so it is not the difference between the first and third columns. For the closing price and the 0.25\% band its 95\% confidence interval is $-3.8$ to 3.0~pp. $t$-statistics in parentheses, standard errors clustered by stock and date.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
