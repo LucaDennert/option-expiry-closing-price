@@ -46,3 +46,21 @@ open-interest specification is estimated in each group, with the open-interest r
 price and the closing midpoint (0.25% and 0.10% bands). The difference between the top and the bottom group is tested in
 a pooled regression in which the three terms of interest are interacted with the group. All groups are reported, with the
 number of expiring and placebo stock-days in each. No other split is tried.
+
+## Second addendum, 22 December 2026 (written before the estimates below were computed)
+
+A second outside reading of the essay raised further points. What will be done:
+
+1. **Implied-volatility signal (Tables 7-9).** "IV up" compares the change in implied volatility at K* with the median
+   over all stocks with the same expiration, including those whose K* is far from the price. In the test sample
+   (previous close within 2% of K*) only about one expiration in ten is then "IV up", instead of about half. Rule fixed
+   now: the median is taken over the expirations of the test sample with the same expiration date. Candidate (d) of the
+   calibration gets the same correction. Nothing else changes, and the paper states what the first version gave. If
+   the result of Table 7 disappears, that is what will be reported.
+2. **Reversals (Table 6)** on optionable stocks only, as for the size of closing moves, and in a second version with the
+   closing move net of the closing half-spread, sign(m) x max(|m| - half-spread, 0).
+3. **Pinning**: the common-support estimates enter Table 2; the open-interest gradient on expiration days (placebo
+   gradient plus difference) is reported with its standard error.
+4. **Calibration**: standard errors of balanced accuracy, by bootstrap over stocks (1,000 draws).
+5. **Counts quoted in the text** and the TAQ comparison are saved in results/.
+6. **Model**: the linear approximation of the option's delta is replaced by the bounded delta at expiration.
