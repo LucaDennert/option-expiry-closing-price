@@ -4,6 +4,8 @@ Optionable stocks, Fridays and expiration Thursdays. overnight = b x + c x Exp +
 where x is the closing move (as measured, or net of the closing half-spread). c is the average difference in slope.
   (1) no further slopes   (2) a slope of x for each within-date liquidity decile   (3) as (2), plus x x third Friday
   (4) as (2), by liquidity half   (5) as (1), stocks without weekly options
+  (6) as (3), third Fridays of March, June, September and December (index futures expiration and index rebalancing)
+      separated from the other third Fridays
 Output: ~/essay_data/results/table14_reversal_checks.json
 """
 import os
@@ -27,6 +29,8 @@ for v, col in [("raw", "auc_bp"), ("net", "net")]:
     d["x"] = d[col]
     d["x_exp"] = d.x * d.expx
     d["x_third"] = d.x * d.third
+    d["x_third_q"] = d.x_third * d.date.dt.month.isin([3, 6, 9, 12])
+    d["x_third_nq"] = d.x_third - d.x_third_q
     LD = []
     for j in range(10):
         d[f"x_l{j}"] = d.x * (d.ldec == j)
@@ -37,10 +41,11 @@ for v, col in [("raw", "auc_bp"), ("net", "net")]:
              "3_liq_third": (LD + ["x_exp", "x_third", "expx"] + LV, d),
              "4_less_liquid_half": (LD + ["x_exp", "expx"] + LV, d[d.ldec < 5]),
              "4_more_liquid_half": (LD + ["x_exp", "expx"] + LV, d[d.ldec >= 5]),
-             "5_no_weeklies": (["x", "x_exp", "expx"], d[d.sh_exp < 0.5])}
+             "5_no_weeklies": (["x", "x_exp", "expx"], d[d.sh_exp < 0.5]),
+             "6_liq_third_quarterly": (LD + ["x_exp", "x_third_q", "x_third_nq", "expx"] + LV, d)}
     for s, (ex, df) in specs.items():
         r = run(res, f"{v}_{s}", "on_bp", ex, df)
-        k = [c for c in ["x", "x_exp", "x_third"] + LD if c in r.params.index]
+        k = [c for c in ["x", "x_exp", "x_third", "x_third_q", "x_third_nq"] + LD if c in r.params.index]
         out[f"{v}_{s}"] = {"nobs": int(r.nobs), "params": {c: float(r.params[c]) for c in k},
                            "se": {c: float(r.std_errors[c]) for c in k}, "t": {c: float(r.tstats[c]) for c in k}}
         json.dump(out, open(OUT + "table14_reversal_checks.json", "w"), indent=1, default=float)

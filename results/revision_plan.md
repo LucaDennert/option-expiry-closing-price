@@ -69,3 +69,6 @@ Added after seeing item 2: on optionable stocks the closing move reverses more o
 the full sample gave. Expiring stocks are more liquid than the others, and reversal depends on liquidity, so one check is
 added before drawing a conclusion: the slope of the closing move is allowed to differ by liquidity decile, and then also on
 third Fridays (`17_reversal_checks.py`). All versions are reported in results/.
+
+The third-Friday slope takes over the whole difference, so a last version separates the third Fridays of March, June,
+September and December, when index futures expire and indices are rebalanced, from the others. No further version is tried.
