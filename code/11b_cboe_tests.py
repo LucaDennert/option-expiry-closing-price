@@ -3,7 +3,7 @@
 Input: ~/essay_data/cboe/frame_2022h2.parquet (11a) and codes.txt (11, one character per treated stock-day in the
 order of keys_2022h2.csv grouped by ticker): market makers' net position at K* (5 classes), sign of customers' net
 opening flow at K* over E-5..E-1. The market makers' figure is a cumulated flow on one exchange, not an inventory.
-Output: ~/essay_data/results/table8_cboe.json (Table 8 of the paper)
+Output: ~/essay_data/results/table8_cboe.json (Table 9 of the paper)
 """
 import hashlib
 import json

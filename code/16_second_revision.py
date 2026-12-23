@@ -1,5 +1,5 @@
 """Step 16 - Open-interest gradient of pinning on expiration days (placebo gradient plus difference), full sample and range
-of open-interest intensity common to expiring and placebo stock-days (Table 3, column 6), and counts quoted in the text.
+of open-interest intensity common to expiring and placebo stock-days (Table 3, column 4), and counts quoted in the text.
 
 The sample code of 08_robustness.py is executed here, so that the sample and the variables are identical.
 Output: ~/essay_data/results/table13_second_revision.json

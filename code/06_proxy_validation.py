@@ -2,7 +2,7 @@
 
 Compares CRSP closing bid/ask with TAQ quotes on 13 February 2009, the only day of millisecond TAQ
 available in the WRDS sample libraries (taqmsamp). time_m is seconds after midnight; 57600 = 16:00.
-Output: ~/essay_data/results/table12_taq.json (Table 10 of the paper)
+Output: ~/essay_data/results/table12_taq.json (Table 11 of the paper)
 """
 import json
 import os

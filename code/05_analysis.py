@@ -70,7 +70,7 @@ t1 = F.groupby("grp").agg(obs=("permno", "size"), stocks=("permno", "nunique"), 
                           mcap_bn=("dlycap", lambda s: s.median() / 1e6))
 t1.to_csv(OUT + "table1_descriptives.csv")
 
-# ---------------------------------------------------------------- Table 3: size of closing moves
+# ---------------------------------------------------------------- table3_magnitude.json: size of closing moves
 res = {}
 run(res, "abs_auc", "abs_auc", ["expx", "exp_gir"] + CTRL, F)
 run(res, "abs_on", "abs_on", ["expx", "exp_gir"] + CTRL, F)
@@ -107,7 +107,7 @@ F["pin25"] = (F.adist_close <= 25).astype(float)
 F["dred_day"] = F.adist_close - F.adist_prev
 F["dred_auc"] = F.adist_close - F.adist_mid
 
-# ---------------------------------------------------------------- Table 2: pinning
+# ---------------------------------------------------------------- table2_pinning.json: pinning, first pass
 res = {}
 for band in [100, 200]:
     S = F[F.kstar.notna() & (F.adist_prev <= band)]
@@ -127,7 +127,7 @@ fig = x.groupby("q").agg(pin25=("pin25", "mean"), n=("pin25", "size"), gi_med=("
 fig.loc["placebo"] = [S[~S.is_exp].pin25.mean(), (~S.is_exp).sum(), np.nan]
 fig.to_csv(OUT + "figure1_pinning_by_quintile.csv")
 
-# ---------------------------------------------------------------- Table 4: overnight reversals
+# ---------------------------------------------------------------- table4_reversal.json: overnight reversals
 res = {}
 S = F[F.auc_bp.notna() & F.on_bp.notna()].copy()
 S["auc"] = S.auc_bp
@@ -141,7 +141,7 @@ run(res, "rev_day", "on_bp", ["day", "day_x_exp", "day_x_exp_gir", "expx", "exp_
 json.dump(res, open(OUT + "table4_reversal.json", "w"), indent=1)
 
 
-# ---------------------------------------------------------------- Table 5: SPX Tuesday/Thursday expirations
+# ---------------------------------------------------------------- table5_spx.json: SPX Tuesday/Thursday expirations
 def spx_sample(start, end, post_date, intro_tue, intro_thu):
     E = D[(D.date >= start) & (D.date <= end) & D.dow.isin([0, 1, 2, 3]) & D.optionable].copy()
     E = E[E.sp500 | (E.dlycap > 2e6)]  # members vs non-members above $2bn (dlycap in $000)

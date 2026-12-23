@@ -53,15 +53,15 @@ def run(res, name, dep, exog, df, fe="date", extra_fe=None):
     clusters = pd.DataFrame({"stock": d.index.get_level_values(0).astype("int64"),
                              "day": pd.factorize(d.index.get_level_values(1))[0]}, index=d.index)
     if fe == "date":
-        mod = PanelOLS(d[dep], d[exog], entity_effects=True, time_effects=True)
+        mod = PanelOLS(d[dep], d[exog], entity_effects=True, time_effects=True, drop_absorbed=True)
     else:
-        mod = PanelOLS(d[dep], d[exog], entity_effects=True, other_effects=d[[fe]])
+        mod = PanelOLS(d[dep], d[exog], entity_effects=True, other_effects=d[[fe]], drop_absorbed=True)
     r = mod.fit(cov_type="clustered", clusters=clusters)
     res[name] = {"nobs": int(r.nobs), "params": r.params.to_dict(), "t": r.tstats.to_dict(),
                  "cov": r.cov.to_dict()}
     json.dump({k: {kk: vv for kk, vv in v.items() if kk != "cov"} if isinstance(v, dict) else v for k, v in res.items()},
               open(OUT + "table6_robustness.json", "w"), indent=1, default=float)
-    print(name, int(r.nobs), {k: (round(r.params[k], 4), round(r.tstats[k], 2)) for k in exog[:3]}, flush=True)
+    print(name, int(r.nobs), {k: (round(r.params[k], 4), round(r.tstats[k], 2)) for k in exog[:3] if k in r.params.index}, flush=True)
     return r
 
 
