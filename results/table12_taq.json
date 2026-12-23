@@ -1,0 +1,54 @@
+{
+ "all": {
+  "A": {
+   "n": 334,
+   "nbbo_pre": 0.6557,
+   "nbbo_first_post": 0.4581,
+   "nbbo_post": 0.1467
+  },
+  "N": {
+   "n": 1565,
+   "nbbo_pre": 0.3968,
+   "nbbo_first_post": 0.308,
+   "nbbo_post": 0.003834
+  },
+  "Q": {
+   "n": 2698,
+   "nbbo_pre": 0.8232,
+   "nbbo_first_post": 0.6075,
+   "nbbo_post": 0.005189
+  },
+  "R": {
+   "n": 7,
+   "nbbo_pre": 0.0,
+   "nbbo_first_post": 0.7143,
+   "nbbo_post": 0.2857
+  }
+ },
+ "quotes_differ": {
+  "A": {
+   "n": 239,
+   "nbbo_pre": 0.5481,
+   "nbbo_first_post": 0.272
+  },
+  "N": {
+   "n": 1270,
+   "nbbo_pre": 0.3331,
+   "nbbo_first_post": 0.2236
+  },
+  "Q": {
+   "n": 1304,
+   "nbbo_pre": 0.6664,
+   "nbbo_first_post": 0.2201
+  },
+  "R": {
+   "n": 7,
+   "nbbo_pre": 0.0,
+   "nbbo_first_post": 0.7143
+  }
+ },
+ "nyse_last_primary_quote": {
+  "n": 1566,
+  "share": 0.6392
+ }
+}

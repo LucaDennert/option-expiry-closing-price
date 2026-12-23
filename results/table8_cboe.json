@@ -4,12 +4,12 @@
  "share_mm_short": 0.3588,
  "panelA": {
   "n": 2263,
-  "custbuy_proxybuy": 0.4787,
-  "n_proxybuy": 94,
-  "custbuy_proxysell": 0.5249,
-  "n_proxysell": 1526,
-  "custbuy_ivup": 0.4463,
-  "custbuy_ivdown": 0.4893,
+  "custbuy_proxybuy": 0.5157,
+  "n_proxybuy": 766,
+  "custbuy_proxysell": 0.5281,
+  "n_proxysell": 854,
+  "custbuy_ivup": 0.4852,
+  "custbuy_ivdown": 0.4883,
   "custbuy_built": 0.5222,
   "custbuy_notbuilt": 0.3981
  },

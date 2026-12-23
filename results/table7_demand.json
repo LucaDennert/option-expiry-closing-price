@@ -10,83 +10,119 @@
  },
  "demand_groups": {
   "n": 81789,
-  "share_buy": 0.05338,
-  "share_sell": 0.4948,
-  "pin25_buy": 0.07558,
-  "pin25_sell": 0.1111,
-  "pin25_notbuilt": 0.117
+  "share_buy": 0.2655,
+  "share_sell": 0.2827,
+  "pin25_buy": 0.0909,
+  "pin25_sell": 0.1234,
+  "pin25_notbuilt": 0.117,
+  "share_iv_up": 0.4985,
+  "share_iv_up_first_version": 0.09346
  },
  "D_pin25_buy_sell": {
   "nobs": 81789,
   "params": {
-   "oir": 0.03487,
-   "buy": 0.006861,
-   "sell": 0.006179,
-   "oir_buy": -0.06795,
-   "oir_sell": -0.01875
+   "oir": 0.03463,
+   "buy": 0.005504,
+   "sell": 0.009324,
+   "oir_buy": -0.03748,
+   "oir_sell": -0.01632
   },
   "t": {
-   "oir": 4.852,
-   "buy": 0.7128,
-   "sell": 1.016,
-   "oir_buy": -3.707,
-   "oir_sell": -1.648
+   "oir": 4.813,
+   "buy": 0.8924,
+   "sell": 1.285,
+   "oir_buy": -3.286,
+   "oir_sell": -1.206
   }
  },
  "D_pin25_ivup": {
   "nobs": 81789,
   "params": {
-   "oir": 0.02649,
-   "iv_up": -0.00907,
-   "oir_ivup": -0.02692
+   "oir": 0.03876,
+   "iv_up": -0.00177,
+   "oir_ivup": -0.03153
   },
   "t": {
-   "oir": 4.153,
-   "iv_up": -1.472,
-   "oir_ivup": -2.094
+   "oir": 4.614,
+   "iv_up": -0.3481,
+   "oir_ivup": -3.211
   }
  },
  "D_pin10_buy_sell": {
   "nobs": 81789,
   "params": {
-   "oir": 0.03148,
-   "buy": 0.006147,
-   "sell": 0.008803,
-   "oir_buy": -0.0375,
-   "oir_sell": -0.01674
+   "oir": 0.03149,
+   "buy": 0.005865,
+   "sell": 0.01267,
+   "oir_buy": -0.02463,
+   "oir_sell": -0.017
   },
   "t": {
-   "oir": 5.882,
-   "buy": 0.9194,
-   "sell": 2.129,
-   "oir_buy": -2.836,
-   "oir_sell": -2.085
+   "oir": 5.885,
+   "buy": 1.374,
+   "sell": 2.576,
+   "oir_buy": -2.869,
+   "oir_sell": -1.802
   }
  },
  "D_pin10_ivup": {
   "nobs": 81789,
   "params": {
-   "oir": 0.02354,
-   "iv_up": -0.006872,
-   "oir_ivup": -0.01084
+   "oir": 0.03279,
+   "iv_up": -0.001535,
+   "oir_ivup": -0.02157
   },
   "t": {
-   "oir": 5.021,
-   "iv_up": -1.474,
-   "oir_ivup": -1.092
+   "oir": 5.001,
+   "iv_up": -0.4296,
+   "oir_ivup": -2.898
   }
  },
  "D_pin25_continuous": {
   "nobs": 81789,
   "params": {
-   "oir": 0.00659,
-   "d_ivp": -0.0001057,
-   "oir_divp": -0.00058
+   "oir": 0.02526,
+   "d_ivp": -0.0001613,
+   "oir_divp": -0.0004959
   },
   "t": {
-   "oir": 0.9644,
-   "d_ivp": -1.187,
-   "oir_divp": -3.568
+   "oir": 4.0,
+   "d_ivp": -1.702,
+   "oir_divp": -2.715
+  }
+ },
+ "D_pin25_buy_sell_first_version": {
+  "nobs": 81789,
+  "params": {
+   "oir": 0.03487,
+   "buy1": 0.006861,
+   "sell1": 0.006179,
+   "oir_buy1": -0.06795,
+   "oir_sell1": -0.01875
+  },
+  "t": {
+   "oir": 4.852,
+   "buy1": 0.7128,
+   "sell1": 1.016,
+   "oir_buy1": -3.707,
+   "oir_sell1": -1.648
+  }
+ },
+ "D_pin10_buy_sell_first_version": {
+  "nobs": 81789,
+  "params": {
+   "oir": 0.03148,
+   "buy1": 0.006146,
+   "sell1": 0.008803,
+   "oir_buy1": -0.0375,
+   "oir_sell1": -0.01674
+  },
+  "t": {
+   "oir": 5.882,
+   "buy1": 0.9194,
+   "sell1": 2.129,
+   "oir_buy1": -2.836,
+   "oir_sell1": -2.085
   }
  },
  "exclusion_counts": {

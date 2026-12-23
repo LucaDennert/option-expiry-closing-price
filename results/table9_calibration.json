@@ -5,28 +5,32 @@
    "balanced_accuracy": 0.5507,
    "tpr": 0.7695,
    "tnr": 0.3319,
-   "share_predicted_buy": 0.7176
+   "share_predicted_buy": 0.7176,
+   "se_bootstrap": 0.00999
   },
   "sig_b": {
    "n": 2263,
-   "balanced_accuracy": 0.4993,
-   "tpr": 0.04083,
-   "tnr": 0.9578,
-   "share_predicted_buy": 0.04154
+   "balanced_accuracy": 0.5194,
+   "tpr": 0.3584,
+   "tnr": 0.6804,
+   "share_predicted_buy": 0.3385,
+   "se_bootstrap": 0.01077
   },
   "sig_c": {
    "n": 2284,
    "balanced_accuracy": 0.5291,
    "tpr": 0.4825,
    "tnr": 0.5757,
-   "share_predicted_buy": 0.4527
+   "share_predicted_buy": 0.4527,
+   "se_bootstrap": 0.01079
   },
   "sig_d": {
    "n": 2270,
-   "balanced_accuracy": 0.493,
-   "tpr": 0.05888,
-   "tnr": 0.9271,
-   "share_predicted_buy": 0.06608
+   "balanced_accuracy": 0.4957,
+   "tpr": 0.4339,
+   "tnr": 0.5575,
+   "share_predicted_buy": 0.4383,
+   "se_bootstrap": 0.01112
   }
  },
  "chosen": "sig_a",
