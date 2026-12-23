@@ -122,3 +122,15 @@ All tables are re-estimated once with these corrections:
    last step to the close (Table 3); quarterly against other third Fridays (Table 6); candidate proxies on a common sample.
 10. Strike-level test, two robustness checks: the closing midpoint as the outcome, and strikes at least 0.60% apart, so that the
     0.25% bands do not overlap.
+
+## Fifth addendum, 23 December 2026: what kind of clustering (written before the estimates were computed)
+
+A further outside reading asks whether the closes cluster at the strike because prices move there or because prices that start
+there stay, and notes that the average reduction in distance does not respond to open interest in the across-stock test.
+Within the strike-level test (`19_strike_distance.py`), all reported whatever the outcome:
+
+1. the open-interest gradient separately for strikes already within 0.25% of the previous close (staying) and for the others
+   (entering);
+2. the gradient for each interval of the final distance (0-10, 10-25, 25-50, 50-100, 100-200, above 200 bp);
+3. the gradient of the reduction in distance (bp), also against the open interest of the next expiration;
+4. deciles of past volatility, or of implied volatility, in place of terciles in the distance controls.
