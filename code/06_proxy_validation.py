@@ -14,17 +14,17 @@ db = wrds.Connection(wrds_username=os.environ.get("WRDS_USERNAME"))
 
 pre = db.raw_sql("""select distinct on (sym_root) sym_root, best_bid, best_ask from taqmsamp.nbbom_20090213
                     where sym_suffix is null and time_m < 57600 and best_bid > 0 and best_ask > 0
-                    order by sym_root, time_m desc""")
+                    order by sym_root, time_m desc, qu_seqnum desc""")
 post = db.raw_sql("""select distinct on (sym_root) sym_root, best_bid, best_ask from taqmsamp.nbbom_20090213
                      where sym_suffix is null and time_m between 57600 and 59400 and best_bid > 0 and best_ask > 0
-                     order by sym_root, time_m desc""")
+                     order by sym_root, time_m desc, qu_seqnum desc""")
 nyse = db.raw_sql("""select distinct on (sym_root) sym_root, bid, ask from taqmsamp.cqm_20090213
                      where sym_suffix is null and ex = 'N' and time_m < 57600 and bid > 0 and ask > 0
-                     order by sym_root, time_m desc""")
+                     order by sym_root, time_m desc, qu_seqnum desc""")
 first = db.raw_sql("""select distinct on (sym_root) sym_root, best_bid bid_first, best_ask ask_first
                       from taqmsamp.nbbom_20090213
                       where sym_suffix is null and time_m between 57600 and 59400 and best_bid > 0 and best_ask > 0
-                      order by sym_root, time_m""")
+                      order by sym_root, time_m, qu_seqnum""")
 cr = db.raw_sql("""select ticker, dlybid, dlyask, primaryexch from crsp.dsf_v2
                    where dlycaldt = '2009-02-13' and sharetype = 'NS' and securitytype = 'EQTY'""")
 
