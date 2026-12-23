@@ -75,7 +75,8 @@ paper/                     LaTeX source, bibliography, figure and compiled PDF
 
 1. On the WRDS cloud (the scripts read and write `~/essay_data/`), run in this order: `01` to `06`, `08`,
    `09_extract_demand.py`, `09_extract_demand.py --january`, `10`, `11a`, `12a_extract_near_iv.py`, `13`, `15` to `19`.
-   For Tables 9-10, download the Cboe Open-Close Volume Summary (C1, 1-minute, Jul-Dec 2022) from Cboe DataShop, run
+   For Tables 9-10, download the Cboe Open-Close Volume Summary (C1, 1-minute, Jul-Dec 2022) from Cboe DataShop
+   (free academic trial, available on request), run
    `python 11_cboe_openclose.py <cboe_folder> keys.txt` locally with the keys written by `11a`, copy `codes.txt` to
    `~/essay_data/cboe/`, and run `11b` and `12` on WRDS. Run `14_compact_results.py` last.
    The extraction (`01`, `09`, `12a`) takes a few hours; the rest about one hour.
