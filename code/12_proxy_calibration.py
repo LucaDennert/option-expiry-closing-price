@@ -27,11 +27,12 @@ c_end = C[C.pos == 0][["secid", "exdate", "C", "P"]].rename(columns={"C": "c_end
 c_beg = C[C.pos == 5][["secid", "exdate", "C", "P"]].rename(columns={"C": "c_beg", "P": "p_beg"})
 CC = c_end.merge(c_beg, on=["secid", "exdate"])
 CC["call_tilt"] = ((CC.c_end - CC.c_beg) > (CC.p_end - CC.p_beg)).astype(float)
+CC.loc[CC[["c_end", "c_beg", "p_end", "p_beg"]].isna().any(axis=1), "call_tilt"] = np.nan  # a missing side is not zero
 
 # ------------------------------------------------------------------ candidate (d): IV change of strikes within 5%
 N = []
 for y in range(2016, 2026):
-    n = pd.read_parquet(R + f"om_near_iv_{y}.parquet")
+    n = pd.concat([pd.read_parquet(R + f"om_near_iv_{lab}{y}.parquet") for lab in ("", "jan_")])
     n["secid"] = n.secid.astype("float64")
     n["iv_near"] = n.iv_near.astype("float64")
     n["date"] = pd.to_datetime(n.date)
@@ -47,9 +48,9 @@ NN["d_ivn"] = NN.ivn_end - NN.ivn_beg
 
 # attach (c) and (d) to the treated stock-days through the OptionMetrics-CRSP link
 E = CC.merge(NN[["secid", "exdate", "d_ivn"]], on=["secid", "exdate"], how="outer").merge(lk, on="secid")
-E = E[(E.exdate >= E.sdate) & (E.exdate <= E.edate)].drop_duplicates(["permno", "exdate"])
-E = E.rename(columns={"exdate": "date"})[["permno", "date", "call_tilt", "d_ivn"]]
-T = S[S.is_exp].merge(E, on=["permno", "date"], how="left")
+E = E[(E.exdate >= E.sdate) & (E.exdate <= E.edate)].drop_duplicates(["permno", "exdate", "secid"])
+E = E.rename(columns={"exdate": "date"})[["permno", "date", "secid", "call_tilt", "d_ivn"]]
+T = S[S.is_exp].merge(E, on=["permno", "date", "secid"], how="left", validate="one_to_one")
 T["d_ivn_rel"] = T.d_ivn - T.groupby("date").d_ivn.transform("median")  # median of the pinning sample, as for (b)
 T["built"] = (T.d_oi > 0.10).astype(float)
 T["sig_a"] = T.built
@@ -66,6 +67,8 @@ XT = X[X.is_exp].copy()
 order = []
 for t, g in XT[["ticker"]].groupby("ticker", sort=True):
     order += list(g.index)
+blocks = [t + ":" + ",".join(f"{d:%m%d}={k:g}" for d, k in zip(g.date, g.kstar)) for t, g in XT.groupby("ticker", sort=True)]
+assert "|".join(blocks) == open(W + "keys.txt").read(), "keys.txt does not come from this frame"
 khash, codes = open(W + "codes.txt").read().split()
 assert khash == hashlib.md5(open(W + "keys.txt").read().encode()).hexdigest(), "codes were built from other keys"
 assert len(codes) == len(order) == len(XT)
@@ -95,6 +98,9 @@ for s in ["sig_a", "sig_b", "sig_c", "sig_d"]:
     bs = [bacc(sv, yv, np.bincount(rng.integers(0, m, m), minlength=m)[st]) for _ in range(1000)]
     ba[s]["se_bootstrap"] = float(np.std(bs, ddof=1))
 out["calibration"] = ba
+cm = cal.dropna(subset=["sig_a", "sig_b", "sig_c", "sig_d"])  # the same expirations for the four candidates
+out["common_sample"] = {"n": int(len(cm)), **{s: float((cm[cm.cust_buy == 1][s].mean() + 1 - cm[cm.cust_buy == 0][s].mean()) / 2)
+                                              for s in ba}}
 best = max(ba, key=lambda s: ba[s]["balanced_accuracy"])
 out["chosen"] = best if ba[best]["balanced_accuracy"] > 0.55 else None
 print(json.dumps(out, indent=1), flush=True)

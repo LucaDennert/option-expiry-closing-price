@@ -1,4 +1,4 @@
-"""Step 5 - First-pass estimation (Tables 1, 11 and 13 of the paper) and data for Figure 1.
+"""Step 5 - First-pass estimation and data for Figure 1.
 
 Sample: CRSP common stocks, Jan 2016 - 29 Aug 2025, previous close > $5.
 All regressions: stock and date fixed effects, SEs clustered by stock and date (linearmodels.PanelOLS).
@@ -21,7 +21,7 @@ CTRL = ["lmcap", "ladv", "hs_bp", "vol20"]
 COLS = ["permno", "date", "prc", "dlyopen", "mid_q", "hs_rel", "auc_proxy", "r_on", "r_cc_prev", "adv20",
         "vol20", "rv_hl", "dlycap", "optionable", "is_exp", "sp500", "gam_int", "dist_maxoi", "k_maxoi",
         "S", "oi_tot", "ei", "n_k", "dg_c", "dg_p", "secid",
-        "no_report", "gam_int30", "sig_atm", "k_old"]
+        "no_report", "traded", "gam_int30", "sig_atm", "k_old"]
 
 
 def wins(s, p=0.01):
@@ -41,7 +41,7 @@ def run(res, name, dep, exog, df):
 # ---------------------------------------------------------------- sample
 D = pd.concat([pd.read_parquet(P + f"panel_{y}.parquet", columns=COLS) for y in range(2016, 2026)])
 D = D[D.date <= "2025-08-29"]
-D = D[~D.no_report]
+D = D[~D.no_report & D.traded]
 D["prc_prev"] = D.prc / np.exp(D.r_cc_prev)
 D = D[(D.prc_prev > 5) & D.mid_q.notna() & D.adv20.notna()]
 D["dow"] = D.date.dt.dayofweek
@@ -90,10 +90,11 @@ for y in range(2016, 2026):
     for c in ["k", "oi_c", "oi_p"]:
         g[c] = g[c].astype("float64")
     g["oi_t"] = g.oi_c + g.oi_p
-    i = g.groupby(["secid", "date"]).oi_t.idxmax()
-    G.append(g.loc[i.values, ["secid", "date", "k", "oi_t"]].rename(columns={"k": "k_next", "oi_t": "oi_next"}))
+    g = g.sort_values(["secid", "date", "oi_t", "k"], ascending=[True, True, False, True])  # ties: the lower strike
+    g = g.drop_duplicates(["secid", "date"])
+    G.append(g[["secid", "date", "k", "oi_t"]].rename(columns={"k": "k_next", "oi_t": "oi_next"}))
 G = pd.concat(G).merge(link[["secid", "permno", "sdate", "edate"]], on="secid")
-G = G[(G.date >= G.sdate) & (G.date <= G.edate)].sort_values("oi_next", ascending=False)
+G = G[(G.date >= G.sdate) & (G.date <= G.edate)].sort_values(["oi_next", "secid"], ascending=[False, True])
 G = G.drop_duplicates(["permno", "date"])
 F = F.merge(G[["permno", "date", "k_next"]], on=["permno", "date"], how="left")
 F["kstar"] = np.where(F.is_exp, F.k_maxoi, np.where(F.optionable & ~F.is_exp, F.k_next, np.nan))
@@ -137,12 +138,6 @@ S["day"] = S.day_bp
 S["day_x_exp"] = S.day * S.expx
 S["day_x_exp_gir"] = S.day * S.exp_gir
 run(res, "rev_day", "on_bp", ["day", "day_x_exp", "day_x_exp_gir", "expx", "exp_gir"], S)
-Q = F[F.kstar.notna() & (F.adist_prev <= 200) & F.on_bp.notna()].copy()
-Q["toward"] = -Q.dred_day
-Q["on_toward"] = Q.on_bp * np.sign(Q.kstar - Q.prev_close)
-Q["tw_x_exp"] = Q.toward * Q.expx
-Q["tw_x_exp_gir"] = Q.toward * Q.exp_gir
-run(res, "rev_toward", "on_toward", ["toward", "tw_x_exp", "tw_x_exp_gir", "expx", "exp_gir"], Q)
 json.dump(res, open(OUT + "table4_reversal.json", "w"), indent=1)
 
 

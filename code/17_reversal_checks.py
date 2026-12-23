@@ -6,6 +6,7 @@ where x is the closing move (as measured, or net of the closing half-spread). c 
   (4) as (2), by liquidity half   (5) as (1), stocks without weekly options
   (6) as (3), third Fridays of March, June, September and December (index futures expiration and index rebalancing)
       separated from the other third Fridays
+and, for stock-days near K*, the change in the distance to K* from the close to the next open.
 Output: ~/essay_data/results/table14_reversal_checks.json
 """
 import os
@@ -14,9 +15,10 @@ src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "08_robustne
 head = src[:src.index("res = {}\n# ------------------------------------------------------------------ A. pinning")]
 exec(compile(head.replace('"table6_robustness.json"', '"table14_tmp.json"'), "08_head", "exec"))
 res, out = {}, {}
+raw = D.auc_proxy * 1e4
+D["net"] = wins(np.sign(raw) * (raw.abs() - D.hs_bp).clip(lower=0))  # winsorised on the whole panel, like the raw move
+F = F.merge(D[["permno", "date", "net"]], on=["permno", "date"], how="left")
 R_ = F[F.optionable & F.auc_bp.notna() & F.on_bp.notna()].copy()
-raw = R_.auc_proxy * 1e4
-R_["net"] = wins(np.sign(raw) * (raw.abs() - R_.hs_bp).clip(lower=0))
 R_["third"] = ((R_.date.dt.dayofweek == 4) & R_.date.dt.day.between(15, 21)).astype(float)
 R_["ldec"] = R_.groupby("date").adv20.transform(lambda s: pd.qcut(s.rank(method="first"), 10, labels=False))
 R_["year"] = R_.date.dt.year
@@ -48,6 +50,21 @@ for v, col in [("raw", "auc_bp"), ("net", "net")]:
         k = [c for c in ["x", "x_exp", "x_third", "x_third_q", "x_third_nq"] + LD if c in r.params.index]
         out[f"{v}_{s}"] = {"nobs": int(r.nobs), "params": {c: float(r.params[c]) for c in k},
                            "se": {c: float(r.std_errors[c]) for c in k}, "t": {c: float(r.tstats[c]) for c in k}}
+        for lab, w in {"quarterly_minus_other": {"x_third_q": 1, "x_third_nq": -1},
+                       "quarterly_total": {"x_exp": 1, "x_third_q": 1}, "other_total": {"x_exp": 1, "x_third_nq": 1}}.items():
+            if "x_third_q" in r.params.index:
+                v_ = pd.Series(w, dtype=float).reindex(r.params.index).fillna(0).values
+                est, se = float(v_ @ r.params.values), float(np.sqrt(v_ @ r.cov.values @ v_))
+                out[f"{v}_{s}"][lab] = {"est": est, "se": se, "t": est / se}
         json.dump(out, open(OUT + "table14_reversal_checks.json", "w"), indent=1, default=float)
         print(v, s, r.nobs, {c: (round(r.params[c], 3), round(r.tstats[c], 2)) for c in k}, flush=True)
+# after the close: does the price move away from K* again? Change in the distance to K*, in bp of K* (positive = away)
+Q = F[F.kstar.notna() & (F.adist_prev <= 200) & F.r_on.notna()].copy()
+Q["away"] = wins((Q.prc * np.exp(Q.r_on) - Q.kstar).abs() / Q.kstar * 1e4 - Q.adist_close)
+Q["toward"] = wins(Q.toward_bp)
+Q["tw_exp"] = Q.toward * Q.expx
+r = run(res, "away_from_strike", "away", ["toward", "tw_exp", "expx"], Q)
+out["away_from_strike"] = {"nobs": int(r.nobs), "params": r.params.to_dict(), "se": r.std_errors.to_dict(), "t": r.tstats.to_dict()}
+json.dump(out, open(OUT + "table14_reversal_checks.json", "w"), indent=1, default=float)
+print("away", r.params.to_dict(), r.tstats.to_dict())
 print("DONE", flush=True)

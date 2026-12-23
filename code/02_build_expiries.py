@@ -20,6 +20,11 @@ P = os.path.expanduser("~/essay_data/proc/")
 T1 = 1 / 252  # one trading day to expiry
 
 
+DAYS = pd.concat([pd.read_parquet(R + f"crsp_dsf_{y}.parquet", columns=["date"]) for y in range(2015, 2026)]).date
+DAYS = pd.DatetimeIndex(pd.to_datetime(DAYS.drop_duplicates())).sort_values()
+SESS = pd.Series(range(len(DAYS)), index=DAYS)  # trading sessions
+
+
 def bs_gamma(S, K, sig, T=T1):
     sq = sig * np.sqrt(T)
     d1 = (np.log(S / K) + 0.5 * sig ** 2 * T) / sq
@@ -53,13 +58,17 @@ def build_year(y):
     old = sum(g[c].where(g[c] > 0).fillna(g[c + "1"]).fillna(0) for c in ["oi_c", "oi_p"])
     g["oi_old"] = old
     g = g.drop(columns=["oi_c1", "oi_p1"]).fillna({"oi_c": 0, "oi_p": 0})
-    px = pd.read_parquet(R + f"om_secprd_{y}.parquet")[["secid", "date", "close"]]
+    px = pd.read_parquet(R + f"om_secprd_{y}.parquet")[["secid", "date", "close", "cfadj"]]
     px["secid"] = px.secid.astype("float64")
     px["date"] = pd.to_datetime(px.date)
     px["close"] = px.close.astype("float64").abs()
     px = px.sort_values(["secid", "date"])
-    px["prev_date"] = px.groupby("secid").date.shift(1)
-    px["prev_close"] = px.groupby("secid").close.shift(1)
+    px["cfadj"] = px.cfadj.astype("float64")
+    px["i"] = SESS.reindex(px.date).values
+    gp = px.groupby("secid")
+    near = (px.i - gp.i.shift(1)) == 1  # the previous record must be the previous trading session
+    px["prev_date"] = gp.date.shift(1).where(near)
+    px["prev_close"] = (gp.close.shift(1) * gp.cfadj.shift(1) / px.cfadj).where(near)  # in the units of the expiration day
     px = px.rename(columns={"date": "exdate", "prev_close": "S"})
     g = g.merge(px[["secid", "exdate", "prev_date", "S"]], on=["secid", "exdate"], how="left")
     g = g[g.S > 0]
@@ -73,7 +82,8 @@ def build_year(y):
     g["dg_p"] = g.gam * g.oi_p * 100 * g.S ** 2 * 0.01
     g["oi_t"] = g.oi_c + g.oi_p
     g["dg30"] = bs_gamma(g.S, g.k, 0.30) * g.oi_t * 100 * g.S ** 2 * 0.01  # same volatility for every stock
-    g["oi_cov"] = g.oi_t.where(g.sig.notna(), 0)
+    g["oi_cov"] = g.oi_t.where(g.sig.notna(), 0)  # implied volatility own or imputed from the near-the-money median
+    g["oi_iv"] = g.oi_t.where(g.iv.notna(), 0)     # implied volatility observed for that strike
     g.to_parquet(P + f"strikes_exp_{y}.parquet", index=False)
 
     key = ["secid", "exdate"]
@@ -83,7 +93,7 @@ def build_year(y):
     e = g.groupby(key).agg(
         S=("S", "first"), prev_date=("prev_date", "first"), n_k=("k", "size"), oi_tot=("oi_t", "sum"),
         dg_c=("dg_c", "sum"), dg_p=("dg_p", "sum"), sig_atm=("iv_atm", "first"),
-        dg30=("dg30", "sum"), oi_cov=("oi_cov", "sum"), reported=("reported", "max"), oi_old=("oi_old", "sum"),
+        dg30=("dg30", "sum"), oi_cov=("oi_cov", "sum"), oi_iv=("oi_iv", "sum"), reported=("reported", "max"), oi_old=("oi_old", "sum"),
     )
     e["k_maxoi"] = g.loc[imax.values, "k"].values
     e["oi_maxk"] = g.loc[imax.values, "oi_t"].values

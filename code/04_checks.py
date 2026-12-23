@@ -1,4 +1,4 @@
-"""Step 4 - Data checks reported in Appendix A.2.
+"""Step 4 - Data checks reported in Appendix E.
 
 * OptionMetrics underlying close on the day before expiration vs CRSP close (within 0.5%)
 * weekday of expirations, share of weekly expirations

@@ -45,7 +45,7 @@ for lab, d in [("all", S), ("no_third_fridays", O), ("no_third_fridays_switchers
         save()
 
 # ------------------------------------------------------------------ 3. strikes of the same stock on the same day
-base = F[F.optionable & F.vol20.notna()][["permno", "date", "is_exp", "ei", "prc", "prev_close", "vol20"]].copy()
+base = F[F.optionable & F.vol20.notna()][["permno", "date", "is_exp", "ei", "prc", "mid_q", "prev_close", "vol20"]].copy()
 base["vt"] = base.groupby("date").vol20.transform(lambda s: pd.qcut(s.rank(method="first"), 3, labels=False))
 base["third"] = (base.date.dt.dayofweek == 4) & base.date.dt.day.between(15, 21)
 lk = link[["secid", "permno", "sdate", "edate"]]
@@ -62,7 +62,8 @@ for y in range(2016, 2026):
     g["oi_next"] = g.oi_c + g.oi_p
     g = g.merge(lk, on="secid")
     g = g[(g.date >= g.sdate) & (g.date <= g.edate)]
-    tot = g.groupby(["permno", "date", "secid"]).oi_next.sum().reset_index().sort_values("oi_next", ascending=False)
+    tot = g.groupby(["permno", "date", "secid"]).oi_next.sum().reset_index()
+    tot = tot.sort_values(["oi_next", "secid"], ascending=[False, True])
     g = g.merge(tot.drop_duplicates(["permno", "date"])[["permno", "date", "secid"]], on=["permno", "date", "secid"])
     N.append(g[["permno", "date", "k", "oi_next"]])
 E = pd.concat(E)[["permno", "date", "k", "oi"]]
@@ -82,6 +83,8 @@ def grid(d):
     d = d[d.n >= 2].copy()
     c = (d.prc - d.k).abs() / d.k * 1e4
     d["pin25"], d["pin10"] = (c <= 25).astype(float), (c <= 10).astype(float)
+    c = (d.mid_q - d.k).abs() / d.k * 1e4
+    d["mid25"], d["mid10"] = (c <= 25).astype(float), (c <= 10).astype(float)
     d["cell"] = (np.floor(d.dist / 10).clip(-20, 19) + 20).astype(int).astype(str) + "_" + d.vt.astype(int).astype(str)
     for m in (1, 5, 10):
         d[f"r{m}"] = (np.isclose(d.k % m, 0) | np.isclose(d.k % m, m)).astype(float)
@@ -162,6 +165,19 @@ for dep in ["pin25", "pin10"]:
     fit(f"a_expiring_top_{dep}", X, dep, ["top"])
     fit(f"a_expiring_third_{dep}", X[X.third], dep, ["loi"])
     fit(f"a_expiring_other_{dep}", X[~X.third], dep, ["loi"])
+
+# the closing midpoint in place of the closing price, and the difference between the two
+for b in (25, 10):
+    X[f"gain{b}"] = X[f"pin{b}"] - X[f"mid{b}"]
+    fit(f"a_expiring_mid{b}", X, f"mid{b}", ["loi"])
+    fit(f"a_expiring_gain{b}", X, f"gain{b}", ["loi"])
+# strikes at least 0.60% apart from each other, so that the bands do not overlap
+X = X.sort_values(["permno", "date", "k"])
+gap = X.groupby(["permno", "date"]).k.diff() / X.k
+X["mingap"] = gap.groupby([X.permno, X.date]).transform("min")
+out["disjoint"] = {"share_stock_days": float(X.drop_duplicates(["permno", "date"]).mingap.ge(0.006).mean())}
+for dep in ["pin25", "pin10"]:
+    fit(f"a_expiring_disjoint_{dep}", X[X.mingap >= 0.006], dep, ["loi"])
 
 # b. open interest expiring today and at the next expiration, same strike (Fridays)
 B = X[X.date.dt.dayofweek == 4].merge(N, on=["permno", "date", "k"], how="left")

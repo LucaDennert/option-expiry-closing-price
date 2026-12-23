@@ -8,9 +8,10 @@ For every underlying and expiration date, on all expiring contracts:
     and whether the K* contracts themselves are adjusted.
 K* is recomputed in SQL as the strike with the largest call+put open interest reported on the expiration date
 (i.e. at the previous close), the same definition as in 02_build_expiries.py.
-Output: ~/essay_data/raw/om_kstar_path_YYYY.parquet, om_adjusted_YYYY.parquet
+Output: ~/essay_data/raw/om_kstar_path_YYYY.parquet, om_kstar_path_jan_YYYY.parquet, om_adjusted_YYYY.parquet
 """
 import os
+import sys
 import time
 import traceback
 
@@ -20,6 +21,7 @@ OUT = os.path.expanduser("~/essay_data/raw")
 LOG = os.path.expanduser("~/essay_data/extract09.log")
 WRDS_USER = os.environ.get("WRDS_USERNAME")
 YEARS_OM = range(2016, 2026)
+JAN_ONLY = "--january" in sys.argv  # only the December sessions of January expirations
 
 
 def log(msg):
@@ -36,16 +38,32 @@ def main():
                                group by 1, 2, 3),
                          k as (select distinct on (secid, exdate) secid, exdate, strike_price
                                from e order by secid, exdate, oi desc, strike_price)"""
-        q1 = f"""{kstar}
+        if not JAN_ONLY:
+            q1 = f"""{kstar}
+                     select o.secid, o.date, o.exdate, o.strike_price/1000.0 as k, o.cp_flag,
+                            sum(o.open_interest) oi, avg(o.impl_volatility) iv, max(o.ss_flag) ss
+                     from optionm.opprcd{y} o join k
+                       on o.secid = k.secid and o.exdate = k.exdate and o.strike_price = k.strike_price
+                     where o.exdate - o.date between 0 and 10
+                     group by 1, 2, 3, 4, 5"""
+            df = db.raw_sql(q1)
+            df.to_parquet(os.path.join(OUT, f"om_kstar_path_{y}.parquet"), index=False)
+            log(f"kstar_path {y} rows={len(df)}")
+
+        # expirations in the first days of January: the sessions of late December are in the previous year's table
+        q1b = f"""{kstar}
                  select o.secid, o.date, o.exdate, o.strike_price/1000.0 as k, o.cp_flag,
                         sum(o.open_interest) oi, avg(o.impl_volatility) iv, max(o.ss_flag) ss
-                 from optionm.opprcd{y} o join k
+                 from optionm.opprcd{y - 1} o join k
                    on o.secid = k.secid and o.exdate = k.exdate and o.strike_price = k.strike_price
-                 where o.exdate - o.date between 0 and 10
+                 where o.exdate - o.date between 0 and 10 and o.exdate <= DATE '{y}-01-12'
+                   and o.date >= DATE '{y - 1}-12-20'
                  group by 1, 2, 3, 4, 5"""
-        df = db.raw_sql(q1)
-        df.to_parquet(os.path.join(OUT, f"om_kstar_path_{y}.parquet"), index=False)
-        log(f"kstar_path {y} rows={len(df)}")
+        df = db.raw_sql(q1b)
+        df.to_parquet(os.path.join(OUT, f"om_kstar_path_jan_{y}.parquet"), index=False)
+        log(f"kstar_path_jan {y} rows={len(df)}")
+        if JAN_ONLY:
+            continue
 
         q2 = f"""select secid, exdate,
                         sum(open_interest) oi_all,

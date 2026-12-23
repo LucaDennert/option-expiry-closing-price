@@ -97,3 +97,28 @@ level of each stock, not a different open-interest gradient. Three tests, all re
 
 Test 3 is the cleanest and will be given the most weight. Open interest may still gather at salient strikes to which
 prices are drawn for other reasons; (b) and (c) address this only in part.
+
+Outcome of the third addendum: the main estimate comes from third Fridays (without them 0.5 pp, t = 0.5; same stocks,
+third Fridays against their other Fridays, 4.3 pp, t = 6.1). The strike-level test finds pinning on all expirations and none
+for open interest that expires later. It becomes the main test of the paper.
+
+## Fourth addendum, 23 December 2026: corrections after a code audit (written before the estimates were re-run)
+
+All tables are re-estimated once with these corrections:
+
+1. Stock-days whose CRSP price is not a trade (flag other than TR, about 2%, mostly bid-ask averages) are excluded: their
+   closing move is zero by construction.
+2. Lags and leads require adjacent trading sessions; previous closes and overnight returns are adjusted for splits, overnight
+   returns also for cash dividends.
+3. Normal share volume, lagged market capitalisation and lagged spread are computed on the full CRSP panel before the
+   sample filters, with the 2015 data for January 2016.
+4. Ties in the largest open interest go to the lower strike for the placebo too; the OptionMetrics identifier chosen in step
+   3 is kept in every later merge.
+5. The one-week windows of January expirations are completed with the previous year's OptionMetrics table.
+6. Russell reconstitution dates are the official ones; S&P 500 changes are dated at the close at which they take effect.
+7. Movement away from the strike after the close is measured by the change in the distance to the strike.
+8. Cboe: all series are used (no 70-day filter) and all codes are rebuilt from the raw files by one script.
+9. Contrasts added: built with rising against built with falling implied volatility (Table 7); expiring stock-days alone in the
+   last step to the close (Table 3); quarterly against other third Fridays (Table 6); candidate proxies on a common sample.
+10. Strike-level test, two robustness checks: the closing midpoint as the outcome, and strikes at least 0.60% apart, so that the
+    0.25% bands do not overlap.

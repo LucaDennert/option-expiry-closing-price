@@ -22,6 +22,8 @@ T = X[X.is_exp].copy()
 order = []
 for t, g in T[["ticker"]].groupby("ticker", sort=True):
     order += list(g.index)
+blocks = [t + ":" + ",".join(f"{d:%m%d}={k:g}" for d, k in zip(g.date, g.kstar)) for t, g in T.groupby("ticker", sort=True)]
+assert "|".join(blocks) == open(W + "keys.txt").read(), "keys.txt does not come from this frame"
 khash, codes = open(W + "codes.txt").read().split()
 assert khash == hashlib.md5(open(W + "keys.txt").read().encode()).hexdigest(), "codes were built from other keys"
 assert len(codes) == len(order) == len(T)

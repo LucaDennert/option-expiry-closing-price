@@ -44,7 +44,6 @@ code/
   07_figure.py             Figure 1
   08_robustness.py         pinning with starting-distance controls and OI-based placebo gradient (Table 2),
                            total reversal slopes with CIs
-  08b_liquidity.py         closing-move size with date x liquidity-decile effects (robustness)
   09_extract_demand.py     open interest and implied volatility at K* in the 10 days before expiration;
                            share of expiring open interest in adjusted contracts
   10_demand_tests.py       demand-proxy test (Table 7), adjusted-contract and index-event exclusions
@@ -67,7 +66,7 @@ paper/                     LaTeX source, bibliography, figure and compiled PDF
 
 ## Replication
 
-1. Run `code/01_extract.py` to `code/05_analysis.py`, then `06_proxy_validation.py`, `08_robustness.py`, `08b_liquidity.py`, `09_extract_demand.py`, `10_demand_tests.py` and `11a_export_keys.py`, on the WRDS cloud (they read and write `~/essay_data/`).
+1. Run `code/01_extract.py` to `code/05_analysis.py`, then `06_proxy_validation.py`, `08_robustness.py`, `09_extract_demand.py`, `10_demand_tests.py` and `11a_export_keys.py`, on the WRDS cloud (they read and write `~/essay_data/`).
    For Tables 8-9, download the Cboe Open-Close Volume Summary (C1, 1-minute, Jul-Dec 2022) from Cboe DataShop,
    run `11_cboe_openclose.py` locally with the keys from step 11a, copy `codes.txt` to `~/essay_data/cboe/`
    and run `11b_cboe_tests.py`, `12a_extract_near_iv.py` and `12_proxy_calibration.py` on WRDS, then `13_revision_checks.py`, `15_liquidity_split.py`, `16_second_revision.py`, `17_reversal_checks.py` and `14_compact_results.py`.
