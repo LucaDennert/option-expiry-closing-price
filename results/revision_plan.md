@@ -72,3 +72,28 @@ third Fridays (`17_reversal_checks.py`). All versions are reported in results/.
 
 The third-Friday slope takes over the whole difference, so a last version separates the third Fridays of March, June,
 September and December, when index futures expire and indices are rebalanced, from the others. No further version is tried.
+
+## Third addendum, 23 December 2026: comparing each stock with itself (written before the estimates were computed)
+
+On ordinary Fridays the main specification compares stocks with weekly options with stocks without them (44,459 expiring
+and 113,994 placebo stock-days), and on third Fridays there is almost no placebo (526). Stock fixed effects absorb the
+level of each stock, not a different open-interest gradient. Three tests, all reported whatever the outcome
+(`18_same_stock.py`):
+
+1. **Decomposition of the main estimate** (same specification as column 3 of Table 2): without third Fridays; without third
+   Fridays and only for stocks observed there both with and without expiring options.
+2. **Same stocks, different days.** Stocks without weekly options (no weekly expiration in the previous 91 days, nor on the
+   day): their third Fridays, when their options expire, against their other Fridays.
+3. **Same stock, same day, different strikes.** One row per stock, date and strike within 2% of the previous close, at
+   least two strikes. Outcome: close within 0.25% (0.10%) of that strike. Regressor: log(1 + open interest at the strike).
+   Fixed effects for stock x date, so every characteristic of the stock on that day drops out; controls for the signed
+   starting distance (10-bp bins x volatility tercile) and for round strikes (multiples of 1, 5, 10). Each stock-day has
+   weight one. Standard errors clustered by stock and date.
+   a. expiring strikes, zeros included; separately for third Fridays and other expirations;
+   b. with the open interest of the next expiration at the same strike added (Fridays);
+   c. the same regression on Fridays without expiring options, with the open interest of the next expiration, and the
+      difference between (a) and (c), strikes with positive open interest only, for all stocks and for stocks observed in
+      both states.
+
+Test 3 is the cleanest and will be given the most weight. Open interest may still gather at salient strikes to which
+prices are drawn for other reasons; (b) and (c) address this only in part.
