@@ -51,16 +51,18 @@ def main():
             log(f"kstar_path {y} rows={len(df)}")
 
         # expirations in the first days of January: the sessions of late December are in the previous year's table
+        # (two queries on the date index and a join here: much faster than a join in SQL)
         jan = f"and date <= DATE '{y}-01-12'"
-        q1b = f"""{kstar.replace("where date = exdate", "where date = exdate " + jan)}
-                 select o.secid, o.date, o.exdate, o.strike_price/1000.0 as k, o.cp_flag,
-                        sum(o.open_interest) oi, avg(o.impl_volatility) iv, max(o.ss_flag) ss
-                 from optionm.opprcd{y - 1} o join k
-                   on o.secid = k.secid and o.exdate = k.exdate and o.strike_price = k.strike_price
-                 where o.exdate - o.date between 0 and 10 and o.exdate <= DATE '{y}-01-12'
-                   and o.date >= DATE '{y - 1}-12-20'
-                 group by 1, 2, 3, 4, 5"""
-        df = db.raw_sql(q1b)
+        k = db.raw_sql(kstar.replace("where date = exdate", "where date = exdate " + jan) + " select * from k")
+        w = db.raw_sql(f"""select secid, date, exdate, strike_price, cp_flag,
+                                  sum(open_interest) oi, avg(impl_volatility) iv, max(ss_flag) ss
+                           from optionm.opprcd{y - 1}
+                           where date >= DATE '{y - 1}-12-20' and exdate between DATE '{y}-01-01' and DATE '{y}-01-12'
+                             and exdate - date <= 10
+                           group by 1, 2, 3, 4, 5""")
+        df = w.merge(k, on=["secid", "exdate", "strike_price"])
+        df["k"] = df.strike_price / 1000.0
+        df = df[["secid", "date", "exdate", "k", "cp_flag", "oi", "iv", "ss"]]
         df.to_parquet(os.path.join(OUT, f"om_kstar_path_jan_{y}.parquet"), index=False)
         log(f"kstar_path_jan {y} rows={len(df)}")
         if JAN_ONLY:
