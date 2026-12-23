@@ -1,67 +1,74 @@
 {
  "calibration": {
   "sig_a": {
-   "n": 2284,
-   "balanced_accuracy": 0.5507,
+   "n": 2285,
+   "balanced_accuracy": 0.551,
    "tpr": 0.7695,
-   "tnr": 0.3319,
-   "share_predicted_buy": 0.7176,
-   "se_bootstrap": 0.00999
+   "tnr": 0.3325,
+   "share_predicted_buy": 0.7173,
+   "se_bootstrap": 0.009553
   },
   "sig_b": {
-   "n": 2263,
-   "balanced_accuracy": 0.5194,
+   "n": 2264,
+   "balanced_accuracy": 0.5196,
    "tpr": 0.3584,
-   "tnr": 0.6804,
-   "share_predicted_buy": 0.3385,
-   "se_bootstrap": 0.01077
+   "tnr": 0.6807,
+   "share_predicted_buy": 0.3383,
+   "se_bootstrap": 0.01106
   },
   "sig_c": {
-   "n": 2284,
-   "balanced_accuracy": 0.5291,
+   "n": 2285,
+   "balanced_accuracy": 0.5293,
    "tpr": 0.4825,
-   "tnr": 0.5757,
-   "share_predicted_buy": 0.4527,
-   "se_bootstrap": 0.01079
+   "tnr": 0.5761,
+   "share_predicted_buy": 0.4525,
+   "se_bootstrap": 0.01067
   },
   "sig_d": {
-   "n": 2270,
-   "balanced_accuracy": 0.4957,
+   "n": 2271,
+   "balanced_accuracy": 0.4959,
    "tpr": 0.4339,
-   "tnr": 0.5575,
-   "share_predicted_buy": 0.4383,
-   "se_bootstrap": 0.01112
+   "tnr": 0.5578,
+   "share_predicted_buy": 0.4381,
+   "se_bootstrap": 0.01096
   }
+ },
+ "common_sample": {
+  "n": 2264,
+  "sig_a": 0.5508,
+  "sig_b": 0.5196,
+  "sig_c": 0.5297,
+  "sig_d": 0.4953
  },
  "chosen": "sig_a",
  "test_sample": {
-  "n": 80369,
-  "share_signal": 0.5415
+  "n": 81862,
+  "share_signal": 0.546
  },
  "test_pin25": {
-  "nobs": 80369,
+  "nobs": 81862,
   "params": {
-   "oir": 0.03379,
-   "sig": 0.005611,
-   "oir_sig": -0.02151
+   "oir": 0.03358,
+   "sig": 0.006141,
+   "oir_sig": -0.02242
   },
   "t": {
-   "oir": 4.845,
-   "sig": 0.949,
-   "oir_sig": -2.037
+   "oir": 4.835,
+   "sig": 1.045,
+   "oir_sig": -2.136
   }
  },
  "test_pin10": {
-  "nobs": 80369,
+  "nobs": 81862,
   "params": {
-   "oir": 0.03046,
-   "sig": 0.008406,
-   "oir_sig": -0.01862
+   "oir": 0.03014,
+   "sig": 0.009177,
+   "oir_sig": -0.01929
   },
   "t": {
-   "oir": 5.748,
-   "sig": 2.085,
-   "oir_sig": -2.436
+   "oir": 5.713,
+   "sig": 2.312,
+   "oir_sig": -2.565
   }
  }
 }

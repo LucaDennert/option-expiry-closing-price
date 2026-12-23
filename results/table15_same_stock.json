@@ -1,0 +1,660 @@
+{
+ "all_pin25": {
+  "nobs": 200294,
+  "n_treated": 85430,
+  "stocks": 4407,
+  "params": {
+   "expx": -0.01003,
+   "oir": -0.01339,
+   "exp_oir": 0.03525
+  },
+  "se": {
+   "expx": 0.003984,
+   "oir": 0.00353,
+   "exp_oir": 0.005823
+  },
+  "t": {
+   "expx": -2.519,
+   "oir": -3.792,
+   "exp_oir": 6.053
+  },
+  "gradient_expiring": {
+   "est": 0.02186,
+   "se": 0.005119,
+   "t": 4.271
+  }
+ },
+ "all_pin10": {
+  "nobs": 200294,
+  "n_treated": 85430,
+  "stocks": 4407,
+  "params": {
+   "expx": -0.008288,
+   "oir": -0.002485,
+   "exp_oir": 0.02412
+  },
+  "se": {
+   "expx": 0.003006,
+   "oir": 0.002371,
+   "exp_oir": 0.004281
+  },
+  "t": {
+   "expx": -2.757,
+   "oir": -1.048,
+   "exp_oir": 5.633
+  },
+  "gradient_expiring": {
+   "est": 0.02163,
+   "se": 0.003835,
+   "t": 5.64
+  }
+ },
+ "no_third_fridays_pin25": {
+  "nobs": 158846,
+  "n_treated": 44519,
+  "stocks": 4355,
+  "params": {
+   "expx": -0.002567,
+   "oir": -0.01371,
+   "exp_oir": 0.004529
+  },
+  "se": {
+   "expx": 0.005559,
+   "oir": 0.003572,
+   "exp_oir": 0.009372
+  },
+  "t": {
+   "expx": -0.4617,
+   "oir": -3.839,
+   "exp_oir": 0.4833
+  },
+  "gradient_expiring": {
+   "est": -0.009184,
+   "se": 0.008641,
+   "t": -1.063
+  }
+ },
+ "no_third_fridays_pin10": {
+  "nobs": 158846,
+  "n_treated": 44519,
+  "stocks": 4355,
+  "params": {
+   "expx": 0.0003632,
+   "oir": -0.001632,
+   "exp_oir": 0.001043
+  },
+  "se": {
+   "expx": 0.004125,
+   "oir": 0.002483,
+   "exp_oir": 0.006436
+  },
+  "t": {
+   "expx": 0.08806,
+   "oir": -0.6572,
+   "exp_oir": 0.162
+  },
+  "gradient_expiring": {
+   "est": -0.0005888,
+   "se": 0.005853,
+   "t": -0.1006
+  }
+ },
+ "no_third_fridays_switchers_pin25": {
+  "nobs": 30482,
+  "n_treated": 19196,
+  "stocks": 478,
+  "params": {
+   "expx": 0.000101,
+   "oir": -0.01394,
+   "exp_oir": -0.002905
+  },
+  "se": {
+   "expx": 0.0108,
+   "oir": 0.01338,
+   "exp_oir": 0.01658
+  },
+  "t": {
+   "expx": 0.009356,
+   "oir": -1.042,
+   "exp_oir": -0.1752
+  },
+  "gradient_expiring": {
+   "est": -0.01684,
+   "se": 0.01166,
+   "t": -1.444
+  }
+ },
+ "no_third_fridays_switchers_pin10": {
+  "nobs": 30482,
+  "n_treated": 19196,
+  "stocks": 478,
+  "params": {
+   "expx": 0.008883,
+   "oir": 0.004786,
+   "exp_oir": -0.0197
+  },
+  "se": {
+   "expx": 0.008079,
+   "oir": 0.009322,
+   "exp_oir": 0.01192
+  },
+  "t": {
+   "expx": 1.099,
+   "oir": 0.5134,
+   "exp_oir": -1.653
+  },
+  "gradient_expiring": {
+   "est": -0.01492,
+   "se": 0.007632,
+   "t": -1.955
+  }
+ },
+ "third_fridays_vs_own_other_fridays_pin25": {
+  "nobs": 146456,
+  "n_treated": 31908,
+  "stocks": 4140,
+  "params": {
+   "expx": -0.01561,
+   "oir": -0.01291,
+   "exp_oir": 0.04271
+  },
+  "se": {
+   "expx": 0.01224,
+   "oir": 0.003609,
+   "exp_oir": 0.00707
+  },
+  "t": {
+   "expx": -1.275,
+   "oir": -3.578,
+   "exp_oir": 6.041
+  },
+  "gradient_expiring": {
+   "est": 0.0298,
+   "se": 0.006678,
+   "t": 4.463
+  }
+ },
+ "third_fridays_vs_own_other_fridays_pin10": {
+  "nobs": 146456,
+  "n_treated": 31908,
+  "stocks": 4140,
+  "params": {
+   "expx": 0.00356,
+   "oir": -0.001696,
+   "exp_oir": 0.03039
+  },
+  "se": {
+   "expx": 0.00812,
+   "oir": 0.002445,
+   "exp_oir": 0.005076
+  },
+  "t": {
+   "expx": 0.4384,
+   "oir": -0.6936,
+   "exp_oir": 5.988
+  },
+  "gradient_expiring": {
+   "est": 0.0287,
+   "se": 0.004831,
+   "t": 5.941
+  }
+ },
+ "grid_expiring": {
+  "rows": 626878,
+  "strikes_per_stock_day": 4.012,
+  "sd_within_loi": 0.7948,
+  "pin25_top": 0.09805,
+  "pin25_other": 0.09276
+ },
+ "a_expiring_pin25": {
+  "nobs": 626878,
+  "stock_days": 156240,
+  "stocks": 1415,
+  "dates": 493,
+  "mean_dep": 0.09184,
+  "params": {
+   "loi": 0.004042
+  },
+  "se": {
+   "loi": 0.0006497
+  },
+  "t": {
+   "loi": 6.221
+  }
+ },
+ "a_expiring_top_pin25": {
+  "nobs": 626878,
+  "stock_days": 156240,
+  "stocks": 1415,
+  "dates": 493,
+  "mean_dep": 0.09184,
+  "params": {
+   "top": 0.003492
+  },
+  "se": {
+   "top": 0.001144
+  },
+  "t": {
+   "top": 3.051
+  }
+ },
+ "a_expiring_third_pin25": {
+  "nobs": 160512,
+  "stock_days": 43878,
+  "stocks": 1392,
+  "dates": 113,
+  "mean_dep": 0.09301,
+  "params": {
+   "loi": 0.00522
+  },
+  "se": {
+   "loi": 0.001157
+  },
+  "t": {
+   "loi": 4.512
+  }
+ },
+ "a_expiring_other_pin25": {
+  "nobs": 466366,
+  "stock_days": 112362,
+  "stocks": 871,
+  "dates": 380,
+  "mean_dep": 0.09138,
+  "params": {
+   "loi": 0.003026
+  },
+  "se": {
+   "loi": 0.0008099
+  },
+  "t": {
+   "loi": 3.736
+  }
+ },
+ "a_expiring_pin10": {
+  "nobs": 626878,
+  "stock_days": 156240,
+  "stocks": 1415,
+  "dates": 493,
+  "mean_dep": 0.03842,
+  "params": {
+   "loi": 0.00232
+  },
+  "se": {
+   "loi": 0.000408
+  },
+  "t": {
+   "loi": 5.685
+  }
+ },
+ "a_expiring_top_pin10": {
+  "nobs": 626878,
+  "stock_days": 156240,
+  "stocks": 1415,
+  "dates": 493,
+  "mean_dep": 0.03842,
+  "params": {
+   "top": 0.001646
+  },
+  "se": {
+   "top": 0.0007165
+  },
+  "t": {
+   "top": 2.298
+  }
+ },
+ "a_expiring_third_pin10": {
+  "nobs": 160512,
+  "stock_days": 43878,
+  "stocks": 1392,
+  "dates": 113,
+  "mean_dep": 0.03981,
+  "params": {
+   "loi": 0.003089
+  },
+  "se": {
+   "loi": 0.0007878
+  },
+  "t": {
+   "loi": 3.921
+  }
+ },
+ "a_expiring_other_pin10": {
+  "nobs": 466366,
+  "stock_days": 112362,
+  "stocks": 871,
+  "dates": 380,
+  "mean_dep": 0.03788,
+  "params": {
+   "loi": 0.001674
+  },
+  "se": {
+   "loi": 0.0004672
+  },
+  "t": {
+   "loi": 3.583
+  }
+ },
+ "a_expiring_mid25": {
+  "nobs": 626878,
+  "stock_days": 156240,
+  "stocks": 1415,
+  "dates": 493,
+  "mean_dep": 0.09183,
+  "params": {
+   "loi": 0.003939
+  },
+  "se": {
+   "loi": 0.0006572
+  },
+  "t": {
+   "loi": 5.993
+  }
+ },
+ "a_expiring_gain25": {
+  "nobs": 626878,
+  "stock_days": 156240,
+  "stocks": 1415,
+  "dates": 493,
+  "mean_dep": 3.833e-06,
+  "params": {
+   "loi": 0.0001033
+  },
+  "se": {
+   "loi": 0.0001896
+  },
+  "t": {
+   "loi": 0.5446
+  }
+ },
+ "a_expiring_mid10": {
+  "nobs": 626878,
+  "stock_days": 156240,
+  "stocks": 1415,
+  "dates": 493,
+  "mean_dep": 0.03845,
+  "params": {
+   "loi": 0.002398
+  },
+  "se": {
+   "loi": 0.0003931
+  },
+  "t": {
+   "loi": 6.101
+  }
+ },
+ "a_expiring_gain10": {
+  "nobs": 626878,
+  "stock_days": 156240,
+  "stocks": 1415,
+  "dates": 493,
+  "mean_dep": -2.84e-05,
+  "params": {
+   "loi": -7.86e-05
+  },
+  "se": {
+   "loi": 0.0001854
+  },
+  "t": {
+   "loi": -0.424
+  }
+ },
+ "disjoint": {
+  "share_stock_days": 0.9125
+ },
+ "a_expiring_disjoint_pin25": {
+  "nobs": 505069,
+  "stock_days": 142569,
+  "stocks": 1413,
+  "dates": 493,
+  "mean_dep": 0.09123,
+  "params": {
+   "loi": 0.004216
+  },
+  "se": {
+   "loi": 0.0006772
+  },
+  "t": {
+   "loi": 6.226
+  }
+ },
+ "a_expiring_disjoint_pin10": {
+  "nobs": 505069,
+  "stock_days": 142569,
+  "stocks": 1413,
+  "dates": 493,
+  "mean_dep": 0.03825,
+  "params": {
+   "loi": 0.002491
+  },
+  "se": {
+   "loi": 0.0004394
+  },
+  "t": {
+   "loi": 5.67
+  }
+ },
+ "b_today_vs_next_pin25": {
+  "nobs": 608651,
+  "stock_days": 151453,
+  "stocks": 1399,
+  "dates": 480,
+  "mean_dep": 0.09173,
+  "params": {
+   "loi": 0.004242,
+   "lnext": -0.0001024
+  },
+  "se": {
+   "loi": 0.0006625,
+   "lnext": 0.0004479
+  },
+  "t": {
+   "loi": 6.403,
+   "lnext": -0.2285
+  },
+  "first_minus_second": {
+   "est": 0.004344,
+   "se": 0.0007934,
+   "t": 5.475
+  }
+ },
+ "b_today_vs_next_pin10": {
+  "nobs": 608651,
+  "stock_days": 151453,
+  "stocks": 1399,
+  "dates": 480,
+  "mean_dep": 0.03834,
+  "params": {
+   "loi": 0.002403,
+   "lnext": 7.757e-05
+  },
+  "se": {
+   "loi": 0.0004166,
+   "lnext": 0.0002613
+  },
+  "t": {
+   "loi": 5.769,
+   "lnext": 0.2969
+  },
+  "first_minus_second": {
+   "est": 0.002325,
+   "se": 0.0005123,
+   "t": 4.539
+  }
+ },
+ "c_not_expiring_pin25": {
+  "nobs": 72340,
+  "stock_days": 33461,
+  "stocks": 1132,
+  "dates": 369,
+  "mean_dep": 0.07805,
+  "params": {
+   "loi": -0.003486
+  },
+  "se": {
+   "loi": 0.001591
+  },
+  "t": {
+   "loi": -2.192
+  }
+ },
+ "c_not_expiring_pin10": {
+  "nobs": 72340,
+  "stock_days": 33461,
+  "stocks": 1132,
+  "dates": 369,
+  "mean_dep": 0.03174,
+  "params": {
+   "loi": -0.0008731
+  },
+  "se": {
+   "loi": 0.001114
+  },
+  "t": {
+   "loi": -0.7838
+  }
+ },
+ "c_difference_all_pin25": {
+  "nobs": 676492,
+  "stock_days": 184467,
+  "stocks": 1497,
+  "dates": 480,
+  "mean_dep": 0.0894,
+  "params": {
+   "loi_exp": 0.007849,
+   "loi": -0.003486
+  },
+  "se": {
+   "loi_exp": 0.001739,
+   "loi": 0.00159
+  },
+  "t": {
+   "loi_exp": 4.513,
+   "loi": -2.193
+  },
+  "first_minus_second": {
+   "est": 0.01134,
+   "se": 0.003259,
+   "t": 3.478
+  }
+ },
+ "c_difference_all_pin10": {
+  "nobs": 676492,
+  "stock_days": 184467,
+  "stocks": 1497,
+  "dates": 480,
+  "mean_dep": 0.03715,
+  "params": {
+   "loi_exp": 0.003574,
+   "loi": -0.0008731
+  },
+  "se": {
+   "loi_exp": 0.001226,
+   "loi": 0.001113
+  },
+  "t": {
+   "loi_exp": 2.915,
+   "loi": -0.7841
+  },
+  "first_minus_second": {
+   "est": 0.004447,
+   "se": 0.002299,
+   "t": 1.935
+  }
+ },
+ "c_difference_both_states_pin25": {
+  "nobs": 332150,
+  "stock_days": 102501,
+  "stocks": 1029,
+  "dates": 480,
+  "mean_dep": 0.08614,
+  "params": {
+   "loi_exp": 0.007094,
+   "loi": -0.003367
+  },
+  "se": {
+   "loi_exp": 0.001835,
+   "loi": 0.00159
+  },
+  "t": {
+   "loi_exp": 3.866,
+   "loi": -2.117
+  },
+  "first_minus_second": {
+   "est": 0.01046,
+   "se": 0.003319,
+   "t": 3.152
+  }
+ },
+ "c_difference_both_states_pin10": {
+  "nobs": 332150,
+  "stock_days": 102501,
+  "stocks": 1029,
+  "dates": 480,
+  "mean_dep": 0.03549,
+  "params": {
+   "loi_exp": 0.003239,
+   "loi": -0.0008315
+  },
+  "se": {
+   "loi_exp": 0.001293,
+   "loi": 0.001116
+  },
+  "t": {
+   "loi_exp": 2.504,
+   "loi": -0.745
+  },
+  "first_minus_second": {
+   "est": 0.00407,
+   "se": 0.002345,
+   "t": 1.736
+  }
+ },
+ "c_difference_no_third_pin25": {
+  "nobs": 517954,
+  "stock_days": 141173,
+  "stocks": 1476,
+  "dates": 367,
+  "mean_dep": 0.08818,
+  "params": {
+   "loi_exp": 0.006695,
+   "loi": -0.003486
+  },
+  "se": {
+   "loi_exp": 0.001827,
+   "loi": 0.00159
+  },
+  "t": {
+   "loi_exp": 3.664,
+   "loi": -2.192
+  },
+  "first_minus_second": {
+   "est": 0.01018,
+   "se": 0.003311,
+   "t": 3.075
+  }
+ },
+ "c_difference_no_third_pin10": {
+  "nobs": 517954,
+  "stock_days": 141173,
+  "stocks": 1476,
+  "dates": 367,
+  "mean_dep": 0.03629,
+  "params": {
+   "loi_exp": 0.002834,
+   "loi": -0.000873
+  },
+  "se": {
+   "loi_exp": 0.00125,
+   "loi": 0.001114
+  },
+  "t": {
+   "loi_exp": 2.267,
+   "loi": -0.7838
+  },
+  "first_minus_second": {
+   "est": 0.003707,
+   "se": 0.002311,
+   "t": 1.604
+  }
+ }
+}

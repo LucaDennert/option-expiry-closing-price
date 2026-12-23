@@ -1,191 +1,223 @@
 {
  "demand_coverage": {
   "strike_mismatch": 0,
-  "n_treated": 85133,
-  "with_d_oi": 83845,
-  "with_d_iv": 81793,
-  "share_oi_built": 0.6628,
-  "median_adj_share": 0.0,
-  "share_kstar_adjusted": 0.003207
+  "n_treated": 85430,
+  "with_d_oi": 85338,
+  "with_d_iv": 83383,
+  "share_oi_built": 0.6756,
+  "median_adj_share": 0,
+  "share_kstar_adjusted": 0.003196
  },
  "demand_groups": {
-  "n": 81789,
-  "share_buy": 0.2655,
-  "share_sell": 0.2827,
-  "pin25_buy": 0.0909,
-  "pin25_sell": 0.1234,
-  "pin25_notbuilt": 0.117,
+  "n": 83379,
+  "share_buy": 0.2681,
+  "share_sell": 0.2849,
+  "pin25_buy": 0.09055,
+  "pin25_sell": 0.1233,
+  "pin25_notbuilt": 0.1168,
   "share_iv_up": 0.4985,
-  "share_iv_up_first_version": 0.09346
+  "share_iv_up_first_version": 0.09361
  },
  "D_pin25_buy_sell": {
-  "nobs": 81789,
+  "nobs": 83379,
   "params": {
-   "oir": 0.03463,
-   "buy": 0.005504,
-   "sell": 0.009324,
-   "oir_buy": -0.03748,
-   "oir_sell": -0.01632
+   "oir": 0.03404,
+   "buy": 0.006007,
+   "sell": 0.009763,
+   "oir_buy": -0.03844,
+   "oir_sell": -0.01675
   },
   "t": {
-   "oir": 4.813,
-   "buy": 0.8924,
-   "sell": 1.285,
-   "oir_buy": -3.286,
-   "oir_sell": -1.206
+   "oir": 4.761,
+   "buy": 0.9812,
+   "sell": 1.36,
+   "oir_buy": -3.398,
+   "oir_sell": -1.255
+  }
+ },
+ "D_contrasts": {
+  "pin25_gradient_buy": {
+   "est": -0.004404,
+   "se": 0.009614,
+   "t": -0.458
+  },
+  "pin25_gradient_sell": {
+   "est": 0.01729,
+   "se": 0.01172,
+   "t": 1.474
+  },
+  "pin25_buy_minus_sell": {
+   "est": -0.02169,
+   "se": 0.01238,
+   "t": -1.752
+  },
+  "pin10_gradient_buy": {
+   "est": 0.00585,
+   "se": 0.00725,
+   "t": 0.8069
+  },
+  "pin10_gradient_sell": {
+   "est": 0.01401,
+   "se": 0.008026,
+   "t": 1.745
+  },
+  "pin10_buy_minus_sell": {
+   "est": -0.008157,
+   "se": 0.009157,
+   "t": -0.8908
   }
  },
  "D_pin25_ivup": {
-  "nobs": 81789,
+  "nobs": 83379,
   "params": {
-   "oir": 0.03876,
-   "iv_up": -0.00177,
-   "oir_ivup": -0.03153
+   "oir": 0.03712,
+   "iv_up": -0.002221,
+   "oir_ivup": -0.03039
   },
   "t": {
-   "oir": 4.614,
-   "iv_up": -0.3481,
-   "oir_ivup": -3.211
+   "oir": 4.477,
+   "iv_up": -0.444,
+   "oir_ivup": -3.135
   }
  },
  "D_pin10_buy_sell": {
-  "nobs": 81789,
+  "nobs": 83379,
   "params": {
-   "oir": 0.03149,
-   "buy": 0.005865,
-   "sell": 0.01267,
-   "oir_buy": -0.02463,
-   "oir_sell": -0.017
+   "oir": 0.03137,
+   "buy": 0.006902,
+   "sell": 0.01319,
+   "oir_buy": -0.02552,
+   "oir_sell": -0.01736
   },
   "t": {
-   "oir": 5.885,
-   "buy": 1.374,
-   "sell": 2.576,
-   "oir_buy": -2.869,
-   "oir_sell": -1.802
+   "oir": 5.878,
+   "buy": 1.629,
+   "sell": 2.75,
+   "oir_buy": -3.019,
+   "oir_sell": -1.876
   }
  },
  "D_pin10_ivup": {
-  "nobs": 81789,
+  "nobs": 83379,
   "params": {
-   "oir": 0.03279,
-   "iv_up": -0.001535,
-   "oir_ivup": -0.02157
+   "oir": 0.03209,
+   "iv_up": -0.001331,
+   "oir_ivup": -0.02129
   },
   "t": {
-   "oir": 5.001,
-   "iv_up": -0.4296,
-   "oir_ivup": -2.898
+   "oir": 4.942,
+   "iv_up": -0.3762,
+   "oir_ivup": -2.886
   }
  },
  "D_pin25_continuous": {
-  "nobs": 81789,
+  "nobs": 83379,
   "params": {
-   "oir": 0.02526,
-   "d_ivp": -0.0001613,
-   "oir_divp": -0.0004959
+   "oir": 0.0241,
+   "d_ivp": -0.0001722,
+   "oir_divp": -0.0004785
   },
   "t": {
-   "oir": 4.0,
-   "d_ivp": -1.702,
-   "oir_divp": -2.715
+   "oir": 3.883,
+   "d_ivp": -1.825,
+   "oir_divp": -2.622
   }
  },
  "D_pin25_buy_sell_first_version": {
-  "nobs": 81789,
+  "nobs": 83379,
   "params": {
-   "oir": 0.03487,
-   "buy1": 0.006861,
-   "sell1": 0.006179,
-   "oir_buy1": -0.06795,
-   "oir_sell1": -0.01875
+   "oir": 0.03426,
+   "buy1": 0.007125,
+   "sell1": 0.006719,
+   "oir_buy1": -0.06797,
+   "oir_sell1": -0.01961
   },
   "t": {
-   "oir": 4.852,
-   "buy1": 0.7128,
-   "sell1": 1.016,
-   "oir_buy1": -3.707,
-   "oir_sell1": -1.648
+   "oir": 4.798,
+   "buy1": 0.7442,
+   "sell1": 1.11,
+   "oir_buy1": -3.74,
+   "oir_sell1": -1.735
   }
  },
  "D_pin10_buy_sell_first_version": {
-  "nobs": 81789,
+  "nobs": 83379,
   "params": {
-   "oir": 0.03148,
-   "buy1": 0.006146,
-   "sell1": 0.008803,
-   "oir_buy1": -0.0375,
-   "oir_sell1": -0.01674
+   "oir": 0.03134,
+   "buy1": 0.007074,
+   "sell1": 0.009638,
+   "oir_buy1": -0.03717,
+   "oir_sell1": -0.01762
   },
   "t": {
-   "oir": 5.882,
-   "buy1": 0.9194,
-   "sell1": 2.129,
-   "oir_buy1": -2.836,
-   "oir_sell1": -2.085
+   "oir": 5.869,
+   "buy1": 1.068,
+   "sell1": 2.376,
+   "oir_buy1": -2.845,
+   "oir_sell1": -2.234
   }
  },
  "exclusion_counts": {
-  "idx_event": 30,
+  "idx_event": 32,
   "russell_days": 10,
-  "adj_bad": 355
+  "adj_bad": 357
  },
  "E_pin25_no_adjusted": {
-  "nobs": 199298,
+  "nobs": 199937,
   "params": {
-   "expx": -0.009482,
-   "oir": -0.01358,
-   "exp_oir": 0.03471
+   "expx": -0.009221,
+   "oir": -0.01338,
+   "exp_oir": 0.03434
   },
   "t": {
-   "expx": -2.399,
-   "oir": -3.824,
-   "exp_oir": 5.947
+   "expx": -2.345,
+   "oir": -3.789,
+   "exp_oir": 5.878
   }
  },
  "E_pin25_no_index_events": {
-  "nobs": 194909,
+  "nobs": 195582,
   "params": {
-   "expx": -0.009608,
-   "oir": -0.01341,
-   "exp_oir": 0.03576
+   "expx": -0.009588,
+   "oir": -0.01319,
+   "exp_oir": 0.0354
   },
   "t": {
-   "expx": -2.38,
-   "oir": -3.749,
-   "exp_oir": 6.112
+   "expx": -2.362,
+   "oir": -3.681,
+   "exp_oir": 6.059
   }
  },
  "E_pin25_all_exclusions": {
-  "nobs": 194559,
+  "nobs": 195230,
   "params": {
-   "expx": -0.00878,
-   "oir": -0.01341,
-   "exp_oir": 0.03485
+   "expx": -0.008775,
+   "oir": -0.01319,
+   "exp_oir": 0.0345
   },
   "t": {
-   "expx": -2.203,
-   "oir": -3.748,
-   "exp_oir": 5.939
+   "expx": -2.189,
+   "oir": -3.68,
+   "exp_oir": 5.884
   }
  },
  "E_abs_auc_optionable_no_index_events": {
-  "nobs": 1193748,
+  "nobs": 1193658,
   "params": {
-   "expx": 0.1075,
-   "exp_gir": -0.4703,
-   "lmcap": -0.384,
-   "ladv": -1.282,
-   "hs_bp": 0.4173,
-   "vol20": 26.82
+   "expx": 0.1142,
+   "exp_gir": -0.469,
+   "lmcap": -0.3751,
+   "ladv": -1.298,
+   "hs_bp": 0.4208,
+   "vol20": 26.8
   },
   "t": {
-   "expx": 1.312,
-   "exp_gir": -3.516,
-   "lmcap": -4.469,
-   "ladv": -5.161,
-   "hs_bp": 8.249,
-   "vol20": 6.886
+   "expx": 1.396,
+   "exp_gir": -3.505,
+   "lmcap": -4.379,
+   "ladv": -5.219,
+   "hs_bp": 8.287,
+   "vol20": 6.829
   }
  }
 }

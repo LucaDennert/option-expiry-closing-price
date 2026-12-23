@@ -134,3 +134,10 @@ Within the strike-level test (`19_strike_distance.py`), all reported whatever th
 2. the gradient for each interval of the final distance (0-10, 10-25, 25-50, 50-100, 100-200, above 200 bp);
 3. the gradient of the reduction in distance (bp), also against the open interest of the next expiration;
 4. deciles of past volatility, or of implied volatility, in place of terciles in the distance controls.
+
+Outcome of the fourth and fifth addenda: the corrections change no conclusion. The strike-level estimate is 0.93 pp for ten times
+more open interest (t = 6.2), the same at the closing midpoint and with bands that do not overlap. The effect is present both for
+strikes at which the price already was (1.42 pp) and for the others (0.89 pp). The additional closes within 0.25% of the strike
+come from distances of 1-2%. The average distance falls by 0.5 bp (standard error 1.1), so it does not respond measurably.
+Deciles of volatility in place of terciles leave the estimate unchanged. Table numbers in this file refer to the version of the
+paper at the time of writing.

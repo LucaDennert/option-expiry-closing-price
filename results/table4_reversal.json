@@ -1,53 +1,36 @@
 {
  "rev_auc": {
-  "nobs": 1528692,
+  "nobs": 1512682,
   "params": {
-   "auc": -0.5827,
-   "auc_x_exp": 0.08968,
-   "auc_x_exp_gir": 0.04983,
-   "expx": -0.6356,
-   "exp_gir": -4.045
+   "auc": -0.5768,
+   "auc_x_exp": 0.08435,
+   "auc_x_exp_gir": 0.05257,
+   "expx": -0.8661,
+   "exp_gir": -3.812
   },
   "t": {
-   "auc": -65.9,
-   "auc_x_exp": 2.39,
-   "auc_x_exp_gir": 0.7536,
-   "expx": -0.3355,
-   "exp_gir": -1.975
+   "auc": -66.25,
+   "auc_x_exp": 2.268,
+   "auc_x_exp_gir": 0.8002,
+   "expx": -0.4792,
+   "exp_gir": -1.891
   }
  },
  "rev_day": {
-  "nobs": 1528692,
+  "nobs": 1512682,
   "params": {
-   "day": -0.01258,
-   "day_x_exp": 0.014,
-   "day_x_exp_gir": 0.01902,
-   "expx": -0.5288,
-   "exp_gir": -3.766
+   "day": -0.01065,
+   "day_x_exp": 0.01213,
+   "day_x_exp_gir": 0.01882,
+   "expx": -0.725,
+   "exp_gir": -3.521
   },
   "t": {
-   "day": -3.98,
-   "day_x_exp": 2.128,
-   "day_x_exp_gir": 2.537,
-   "expx": -0.2743,
-   "exp_gir": -1.85
-  }
- },
- "rev_toward": {
-  "nobs": 204032,
-  "params": {
-   "toward": 0.003154,
-   "tw_x_exp": -0.001543,
-   "tw_x_exp_gir": 0.01994,
-   "expx": 1.075,
-   "exp_gir": 0.8528
-  },
-  "t": {
-   "toward": 0.5822,
-   "tw_x_exp": -0.1654,
-   "tw_x_exp_gir": 1.507,
-   "expx": 0.8362,
-   "exp_gir": 0.4963
+   "day": -3.47,
+   "day_x_exp": 1.876,
+   "day_x_exp_gir": 2.519,
+   "expx": -0.3933,
+   "exp_gir": -1.755
   }
  }
 }

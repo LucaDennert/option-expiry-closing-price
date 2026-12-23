@@ -1,68 +1,68 @@
 {
- "n_matched": 3113,
- "share_mm_long": 0.5824,
- "share_mm_short": 0.3588,
+ "n_matched": 3121,
+ "share_mm_long": 0.5873,
+ "share_mm_short": 0.3547,
  "panelA": {
-  "n": 2263,
+  "n": 2264,
   "custbuy_proxybuy": 0.5157,
   "n_proxybuy": 766,
   "custbuy_proxysell": 0.5281,
   "n_proxysell": 854,
-  "custbuy_ivup": 0.4852,
-  "custbuy_ivdown": 0.4883,
+  "custbuy_ivup": 0.4857,
+  "custbuy_ivdown": 0.4875,
   "custbuy_built": 0.5222,
-  "custbuy_notbuilt": 0.3981
+  "custbuy_notbuilt": 0.3975
  },
  "pin25_mmlong": {
-  "nobs": 3113,
+  "nobs": 3121,
   "params": {
-   "oir": -0.1016,
-   "mm_long": -0.05505,
-   "oir_mmlong": 0.09591
+   "oir": -0.1212,
+   "mm_long": -0.06738,
+   "oir_mmlong": 0.1279
   },
   "t": {
-   "oir": -1.152,
-   "mm_long": -1.144,
-   "oir_mmlong": 1.084
+   "oir": -1.366,
+   "mm_long": -1.381,
+   "oir_mmlong": 1.416
   }
  },
  "pin25_mmlong_dateFE": {
-  "nobs": 3113,
+  "nobs": 3121,
   "params": {
-   "oir": 0.006392,
-   "mm_long": -0.007617,
-   "oir_mmlong": 0.01348
+   "oir": 0.0002023,
+   "mm_long": -0.01619,
+   "oir_mmlong": 0.0281
   },
   "t": {
-   "oir": 0.172,
-   "mm_long": -0.2635,
-   "oir_mmlong": 0.2707
+   "oir": 0.005275,
+   "mm_long": -0.5611,
+   "oir_mmlong": 0.5597
   }
  },
  "pin10_mmlong": {
-  "nobs": 3113,
+  "nobs": 3121,
   "params": {
-   "oir": 0.005895,
-   "mm_long": 0.003418,
-   "oir_mmlong": -0.002097
+   "oir": -0.0005797,
+   "mm_long": -0.001012,
+   "oir_mmlong": 0.01024
   },
   "t": {
-   "oir": 0.09472,
-   "mm_long": 0.1136,
-   "oir_mmlong": -0.04254
+   "oir": -0.009847,
+   "mm_long": -0.03453,
+   "oir_mmlong": 0.2069
   }
  },
  "pin10_mmlong_dateFE": {
-  "nobs": 3113,
+  "nobs": 3121,
   "params": {
-   "oir": 0.02631,
-   "mm_long": 0.01106,
-   "oir_mmlong": -0.01942
+   "oir": 0.02863,
+   "mm_long": 0.01041,
+   "oir_mmlong": -0.01944
   },
   "t": {
-   "oir": 1.263,
-   "mm_long": 0.578,
-   "oir_mmlong": -0.6434
+   "oir": 1.412,
+   "mm_long": 0.5663,
+   "oir_mmlong": -0.6754
   }
  }
 }
