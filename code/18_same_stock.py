@@ -94,33 +94,43 @@ def fit(name, d, dep, xs, ctrl_exp=False):
     gid = pd.factorize(d.permno.astype(str) + "_" + d.date.dt.strftime("%Y%m%d"))[0]
     n = np.bincount(gid)
     w = 1 / n[gid]
-    C = pd.get_dummies(d.cell, dtype="float32")
-    C = C.loc[:, C.sum() > 50].values
-    R_ = d[["r1", "r5", "r10"]].values.astype("float32")
-    blocks = [d[xs].values.astype("float64"), R_, C]
-    if ctrl_exp:  # distance and round-strike effects free to differ between expiration and other days
-        x = d.is_exp.values.astype("float32")[:, None]
-        blocks += [R_ * x, C * x]
-    X = np.hstack(blocks).astype("float64")
-    y = d[dep].values.astype("float64")
-
-    def dm(a):  # within stock-day (equal weights inside a stock-day)
-        a = a.reshape(len(a), -1)
-        s = np.zeros((len(n), a.shape[1]))
-        np.add.at(s, gid, a)
-        return a - (s / n[:, None])[gid]
-
-    X, y = dm(X), dm(y)[:, 0]
     sw = np.sqrt(w)
-    Xw, yw = X * sw[:, None], y * sw
-    A = np.linalg.pinv(Xw.T @ Xw, rcond=1e-10, hermitian=True)
-    b = A @ (Xw.T @ yw)
-    u = (yw - Xw @ b)[:, None] * Xw
+    x = d.is_exp.values.astype("float64") if ctrl_exp else None  # controls free to differ on expiration days
+    cols = [d[c].values.astype("float64") for c in xs]
+    for m in ("r1", "r5", "r10"):
+        cols += [d[m].values] + ([d[m].values * x] if ctrl_exp else [])
+    cell, names = pd.factorize(d.cell)
+    keep_ = np.where(np.bincount(cell) > 50)[0]
+
+    def dm(a):  # within stock-day, then weighted
+        return (a - (np.bincount(gid, a) / n)[gid]) * sw
+
+    k_ = len(cols) + len(keep_) * (2 if ctrl_exp else 1)
+    X = np.empty((len(d), k_), dtype="float32", order="F")
+    for c, a in enumerate(cols):
+        X[:, c] = dm(a)
+    c = len(cols)
+    for v in keep_:
+        a = (cell == v).astype("float64")
+        X[:, c] = dm(a)
+        c += 1
+        if ctrl_exp:
+            X[:, c] = dm(a * x)
+            c += 1
+    y = dm(d[dep].values.astype("float64"))
+    XX, Xy = np.zeros((k_, k_)), np.zeros(k_)
+    parts = np.array_split(np.arange(len(d)), max(1, len(d) // 200000))
+    for r in parts:
+        z = X[r[0]:r[-1] + 1].astype("float64")
+        XX += z.T @ z
+        Xy += z.T @ y[r[0]:r[-1] + 1]
+    A = np.linalg.pinv(XX, rcond=1e-8, hermitian=True)
+    b = A @ Xy
+    e = np.concatenate([y[r[0]:r[-1] + 1] - X[r[0]:r[-1] + 1].astype("float64") @ b for r in parts])
     s_, t_ = pd.factorize(d.permno)[0], pd.factorize(d.date)[0]
 
-    def meat(c):
-        m = np.zeros((c.max() + 1, X.shape[1]))
-        np.add.at(m, c, u)
+    def meat(g):
+        m = np.column_stack([np.bincount(g, X[:, c] * e) for c in range(k_)])
         G = len(m)
         return m.T @ m * G / (G - 1)
 
