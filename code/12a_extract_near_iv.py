@@ -30,9 +30,10 @@ def main():
                                                                     and o.date >= DATE '{y - 1}-12-20'""")]:
             if JAN_ONLY and not lab:
                 continue
+            jan = f"and exdate <= DATE '{y}-01-12'" if lab else ""
             q = f"""with e as (select secid, exdate, strike_price, sum(open_interest) oi
                                from optionm.opprcd{y}
-                               where date = exdate and open_interest > 0
+                               where date = exdate and open_interest > 0 {jan}
                                group by 1, 2, 3),
                          k as (select distinct on (secid, exdate) secid, exdate, strike_price
                                from e order by secid, exdate, oi desc, strike_price)

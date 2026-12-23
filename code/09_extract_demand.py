@@ -51,7 +51,8 @@ def main():
             log(f"kstar_path {y} rows={len(df)}")
 
         # expirations in the first days of January: the sessions of late December are in the previous year's table
-        q1b = f"""{kstar}
+        jan = f"and exdate <= DATE '{y}-01-12'"
+        q1b = f"""{kstar.replace("where date = exdate", "where date = exdate " + jan)}
                  select o.secid, o.date, o.exdate, o.strike_price/1000.0 as k, o.cp_flag,
                         sum(o.open_interest) oi, avg(o.impl_volatility) iv, max(o.ss_flag) ss
                  from optionm.opprcd{y - 1} o join k
