@@ -77,9 +77,9 @@ def grid2(d, lim=200):
     return d
 
 
-def est(d, dep, xs, extra=(), cats=()):
+def est_many(d, deps, xs, extra=(), cats=()):
     """OLS with group (g) effects, weights 1/n, distance x volatility and round-number controls (cats: further sets of dummies); influence by
-    cluster kept"""
+    cluster kept; one result per outcome in deps"""
     d = d.sort_values("g")
     gid = pd.factorize(d.g)[0]
     n = np.bincount(gid)
@@ -100,22 +100,30 @@ def est(d, dep, xs, extra=(), cats=()):
         X[:, j] = dm(a)
     for j, (f, v) in enumerate(dums):
         X[:, len(cols) + j] = dm((f == v).astype("float64"))
-    y = dm(d[dep].values.astype("float64"))
-    XX, Xy = np.zeros((k, k)), np.zeros(k)
+    XX = np.zeros((k, k))
     B = np.array_split(np.arange(len(d)), max(1, len(d) // 200000))
     for r in B:
         z = X[r[0]:r[-1] + 1].astype("float64")
         XX += z.T @ z
-        Xy += z.T @ y[r[0]:r[-1] + 1]
     A = np.linalg.pinv(XX, rcond=1e-8, hermitian=True)
-    b = A @ Xy
-    inf = np.concatenate([(X[r[0]:r[-1] + 1].astype("float64") @ A[:, :q]) *
-                          (y[r[0]:r[-1] + 1] - X[r[0]:r[-1] + 1].astype("float64") @ b)[:, None] for r in B])
-    I = pd.DataFrame(inf, columns=list(xs))
-    I["s"], I["t"] = d.permno.values, d.date.values
-    I = I.groupby(["s", "t"]).sum()
-    return {"b": pd.Series(b[:q], index=list(xs)), "I": I, "nobs": len(d), "groups": int(len(n)),
-            "stocks": int(d.permno.nunique()), "mean": float(np.average(d[dep], weights=w))}
+    out = {}
+    for dep in deps:
+        y, Xy = dm(d[dep].values.astype("float64")), np.zeros(k)
+        for r in B:
+            Xy += X[r[0]:r[-1] + 1].astype("float64").T @ y[r[0]:r[-1] + 1]
+        b = A @ Xy
+        inf = np.concatenate([(X[r[0]:r[-1] + 1].astype("float64") @ A[:, :q]) *
+                              (y[r[0]:r[-1] + 1] - X[r[0]:r[-1] + 1].astype("float64") @ b)[:, None] for r in B])
+        I = pd.DataFrame(inf, columns=list(xs))
+        I["s"], I["t"] = d.permno.values, d.date.values
+        I = I.groupby(["s", "t"]).sum()
+        out[dep] = {"b": pd.Series(b[:q], index=list(xs)), "I": I, "nobs": len(d), "groups": int(len(n)),
+                    "stocks": int(d.permno.nunique()), "mean": float(np.average(d[dep], weights=w))}
+    return out
+
+
+def est(d, dep, xs, extra=(), cats=()):
+    return est_many(d, [dep], xs, extra, cats)[dep]
 
 
 def combo(parts):

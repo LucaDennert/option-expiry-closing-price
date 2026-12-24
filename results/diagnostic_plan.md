@@ -58,3 +58,10 @@ E2. Path controls (25). Main specification plus (a) distance cells of 20 bp x qu
 E3. Days 0 and +1 with the open interest of the next chain at the same strike added (Fridays).
 Rule. If the contrast in E1 is positive (t > 2) for third Fridays and not for the others, the claim of the essay is restricted to third Fridays
 and the result on the other expirations is reported as not specific to the expiration.
+E4. Added after test C was seen on day 0 and before any of this was estimated on another day. On day 0 open interest over average daily
+    volume (levels, winsorised at 99%) explains the closes better than log(1 + open interest) (t 4.4 against 1.8 when both enter), and the
+    closing price is within one cent of a high-open-interest strike more often than the closing midpoint is (0.14 pp for ten times more
+    open interest, t 3.5). Both are post-hoc on day 0, so both are put through E1: same contrasts, regressors log(1 + OI) and OI/ADV,
+    outcomes 0.25%, 0.10%, one cent at the closing price, one cent at the midpoint, and their difference.
+E5. Third Fridays and other expirations differ in the stocks they contain. Third Fridays are therefore also split into stocks with weekly
+    options (more than half of the stock's expirations of that year are not third Fridays) and stocks without.

@@ -24,10 +24,14 @@ b = pd.concat(b)
 C = C.merge(b, on=["permno", "E", "k"], how="left")
 C["f0"] = C.oi1
 C["third"] = (C.E.dt.dayofweek == 4) & C.E.dt.day.between(15, 21)
+C["yr"] = C.E.dt.year
+u = C[["permno", "E", "yr", "third"]].drop_duplicates()
+C = C.merge((~u.third).groupby([u.permno, u.yr]).mean().rename("sh_other").reset_index(), on=["permno", "yr"])
+C["weekly"] = C.sh_other > 0.5
 C["iE"] = SESS.reindex(C.E).values
 fac = pd.concat([pd.read_parquet(P + f"panel_{y}.parquet", columns=["permno", "date", "fac"]) for y in range(2016, 2026)])
 C = C.merge(fac.rename(columns={"date": "E", "fac": "facE"}), on=["permno", "E"])
-B = D[D.optionable & D.vol20.notna() & ~D.date.isin(EARLY)][["permno", "date", "prc", "mid_q", "prc_prev", "vol20", "is_exp"]].copy()
+B = D[D.optionable & D.vol20.notna() & ~D.date.isin(EARLY)][["permno", "date", "prc", "mid_q", "prc_prev", "vol20", "shvol20", "is_exp"]].copy()
 B = B.rename(columns={"prc_prev": "prev_close"}).merge(fac, on=["permno", "date"], how="left")
 B["vt"] = B.groupby("date").vol20.transform(lambda s: pd.qcut(s.rank(method="first"), 3, labels=False))
 # past path: split-adjusted closes of the six sessions before d, in the units of day d
@@ -51,11 +55,11 @@ S = 100 * L10
 KEEP = {}
 
 
-def est_path(z, dep, xs):
+def est_path(z, deps, xs):
     """est with the cells of E2(a) as further dummies"""
     b20 = np.floor(z.dist / 20).astype(int).astype(str)
     z = z.assign(c1=b20 + "_" + z.r1d.astype(str), c5=b20 + "_" + z.r5d.astype(str))
-    return est(z, dep, xs, extra=["visits", "between", "r2p5", "r25_", "r50_", "r100_"], cats=("c1", "c5"))
+    return est_many(z, deps, xs, extra=["visits", "between", "r2p5", "r25_", "r50_", "r100_"], cats=("c1", "c5"))
 
 
 for d_ in (0, -1, -2, -3, -4, 1, 2, 3, 4):
@@ -70,22 +74,28 @@ for d_ in (0, -1, -2, -3, -4, 1, 2, 3, 4):
     fresh = "f0" if d_ >= 0 else f"f{-d_}"
     c = grid2(c[c[fresh].notna()].copy())  # strikes listed the evening before
     c["x"] = np.log1p(c[fresh])
+    c["lev"] = c[fresh] * 100 / c.shvol20.where(c.shvol20 > 0) * 100  # percent of average daily volume
+    c["dx"] = c.pinx - c.midx
     P5 = c[[f"a{j}" for j in range(2, 7)]].values
     c["visits"] = np.nansum(np.abs(P5 / c.k.values[:, None] - 1) <= 0.005, axis=1).astype(float)
     c["between"] = ((c.k >= np.nanmin(P5, axis=1)) & (c.k <= np.nanmax(P5, axis=1))).astype(float)
     for m, nm in ((2.5, "r2p5"), (25, "r25_"), (50, "r50_"), (100, "r100_")):
         c[nm] = (np.isclose(c.k % m, 0) | np.isclose(c.k % m, m)).astype(float)
     c = c.drop(columns=[f"a{j}" for j in range(1, 7)])
-    for sub, m in [("all", None), ("third", c.third), ("other", ~c.third)]:
+    for sub, m in [("all", None), ("third", c.third), ("other", ~c.third), ("third_weekly", c.third & c.weekly),
+                   ("third_monthly", c.third & ~c.weekly)]:
         z = c if m is None else c[m]
-        for dep in ("pin25", "pin10"):
-            if dep == "pin10" and sub != "all":
-                continue
-            KEEP["base", sub, dep, d_] = r = est(z, dep, ["x"])
-            note(f"base_{sub}_{dep}_d{d_:+d}", r, scale=S)
-        KEEP["path", sub, "pin25", d_] = r = est_path(z, "pin25", ["x"])
-        note(f"path_{sub}_pin25_d{d_:+d}", r, scale=S)
-        if d_ in (0, 1):
+        v = z[z.lev.notna()].copy()
+        v["lev"] = v.lev.clip(upper=v.lev.quantile(0.99))
+        for nm, zz, x, s_ in (("log", z, "x", S), ("lev", v, "lev", 100)):
+            for dep, r in est_many(zz, ["pin25", "pin10", "pinx", "midx", "dx"], [x]).items():
+                KEEP[nm, sub, dep, d_] = (r, x, s_)
+                note(f"{nm}_{sub}_{dep}_d{d_:+d}", r, scale=s_)
+            if sub in ("all", "third", "other"):
+                r = est_path(zz, ["pin25"], [x])["pin25"]
+                KEEP[nm + "path", sub, "pin25", d_] = (r, x, s_)
+                note(f"{nm}path_{sub}_pin25_d{d_:+d}", r, scale=s_)
+        if d_ in (0, 1) and "_" not in sub:
             f = z[z.E.dt.dayofweek == 4].merge(N.rename(columns={"date": "E"}), on=["permno", "E", "k"], how="left")
             f = f[f.groupby("g").oi_next.transform("count") > 0]
             f["xn"] = np.log1p(f.oi_next.fillna(0))
@@ -93,13 +103,22 @@ for d_ in (0, -1, -2, -3, -4, 1, 2, 3, 4):
     json.dump(OUTD, open(OUT + "diag_fresh_oi.json", "w"), indent=1, default=float)
     del c, z
     gc.collect()
-for kind in ("base", "path"):
-    for sub in ("all", "third", "other"):
-        z0 = KEEP[kind, sub, "pin25", 0]
-        for lab, q in (("before", [-4, -3, -2, -1]), ("after", [1, 2, 3, 4]), ("d-1", [-1]), ("d+1", [1])):
-            pr = [(KEEP[kind, sub, "pin25", j], "x", S / len(q)) for j in q]
-            OUTD[f"{kind}_{sub}_mean_{lab}"] = combo(pr)
-            OUTD[f"{kind}_{sub}_day0_minus_{lab}"] = combo([(z0, "x", S)] + [(a, x, -w) for a, x, w in pr])
-            print(kind, sub, lab, OUTD[f"{kind}_{sub}_mean_{lab}"], OUTD[f"{kind}_{sub}_day0_minus_{lab}"], flush=True)
+for kind, sub, dep in sorted({k_[:3] for k_ in KEEP}):
+    z0, x, s_ = KEEP[kind, sub, dep, 0]
+    for lab, q in (("before", [-4, -3, -2, -1]), ("after", [1, 2, 3, 4]), ("around", [-4, -3, -2, -1, 1, 2, 3, 4])):
+        pr = [(KEEP[kind, sub, dep, j][0], x, s_ / len(q)) for j in q]
+        OUTD[f"{kind}_{sub}_{dep}_mean_{lab}"] = combo(pr)
+        OUTD[f"{kind}_{sub}_{dep}_day0_minus_{lab}"] = combo([(z0, x, s_)] + [(a, x, -w) for a, x, w in pr])
+        f_ = [f"{v['est']:.3f} ({v['t']:.2f})" for v in (OUTD[f"{kind}_{sub}_{dep}_mean_{lab}"], OUTD[f"{kind}_{sub}_{dep}_day0_minus_{lab}"])]
+        print("CONTRAST", kind, sub, dep, lab, "mean", f_[0], "day0 minus", f_[1], flush=True)
+# third Fridays against other expirations, day 0 net of the days around
+for kind in ("log", "lev"):
+    q = [-4, -3, -2, -1, 1, 2, 3, 4]
+    pr = []
+    for sub, g in (("third", 1), ("other", -1)):
+        r, x, s_ = KEEP[kind, sub, "pin25", 0]
+        pr += [(r, x, g * s_)] + [(KEEP[kind, sub, "pin25", j][0], x, -g * s_ / 8) for j in q]
+    OUTD[f"{kind}_third_minus_other_net"] = combo(pr)
+    print("CONTRAST", kind, "third minus other, net", OUTD[f"{kind}_third_minus_other_net"], flush=True)
 json.dump(OUTD, open(OUT + "diag_fresh_oi.json", "w"), indent=1, default=float)
 print("DONE", flush=True)
