@@ -45,7 +45,7 @@ B["i"] = SESS.reindex(B.date).values
 B = B.merge(A, on=["permno", "i"], how="left")
 B["r1d"], B["r5d"] = B.a1 / B.a2 - 1, B.a1 / B.a6 - 1
 for c in ("r1d", "r5d"):
-    B[c] = B.groupby("date")[c].transform(lambda s: pd.qcut(s.rank(method="first"), 5, labels=False)).fillna(2).astype(int)
+    B[c] = np.ceil(B.groupby("date")[c].rank(method="first", pct=True) * 5).fillna(3).astype(int)
 for j in range(2, 7):
     B[f"a{j}"] = B[f"a{j}"] * B.fac
 del px, W, L, A
