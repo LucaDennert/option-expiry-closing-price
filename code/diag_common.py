@@ -77,26 +77,29 @@ def grid2(d, lim=200):
     return d
 
 
-def est(d, dep, xs, extra=()):
-    """OLS with group (g) effects, weights 1/n, distance x volatility and round-number controls; influence by cluster kept"""
+def est(d, dep, xs, extra=(), cats=()):
+    """OLS with group (g) effects, weights 1/n, distance x volatility and round-number controls (cats: further sets of dummies); influence by
+    cluster kept"""
     d = d.sort_values("g")
     gid = pd.factorize(d.g)[0]
     n = np.bincount(gid)
     w = 1 / n[gid]
     sw = np.sqrt(w)
-    cell = pd.factorize(d.cell)[0]
-    keep = np.where(np.bincount(cell) > 50)[0]
+    dums = []
+    for c in ("cell", *cats):
+        f = pd.factorize(d[c])[0]
+        dums += [(f, v) for v in np.where(np.bincount(f) > 50)[0]]
     cols = [d[c].values.astype("float64") for c in list(xs) + ["r1", "r5", "r10"] + list(extra)]
 
     def dm(a):
         return (a - (np.bincount(gid, a) / n)[gid]) * sw
 
-    q, k = len(xs), len(cols) + len(keep)
+    q, k = len(xs), len(cols) + len(dums)
     X = np.empty((len(d), k), dtype="float32", order="F")
     for j, a in enumerate(cols):
         X[:, j] = dm(a)
-    for j, v in enumerate(keep):
-        X[:, len(cols) + j] = dm((cell == v).astype("float64"))
+    for j, (f, v) in enumerate(dums):
+        X[:, len(cols) + j] = dm((f == v).astype("float64"))
     y = dm(d[dep].values.astype("float64"))
     XX, Xy = np.zeros((k, k)), np.zeros(k)
     B = np.array_split(np.arange(len(d)), max(1, len(d) // 200000))

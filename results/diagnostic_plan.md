@@ -40,3 +40,21 @@ difference between expiring and next-expiration H. Predictions (long dealers): p
 
 Probability that the undistorted price falls in the band = band width x density at the strike. With band width equal to the price
 impact of the net position, compute what the coefficient should be for plausible impact and net shares, and compare.
+
+## E. Addendum, 25 December 2026 (written after days -4 ... +1 of test A were seen; nothing below has been estimated)
+
+What was seen. With open interest at E-6 the coefficient on third Fridays is 0.81 on day 0 and 0.06 (0.17) on average after (before);
+on the other expirations it is no larger on day 0 than on the days around. With open interest at E-1 the coefficient on day +1, when the
+options no longer exist, is 0.73 against 0.93 on day 0 (third Fridays 0.35 against 1.20, others 0.97 against 0.70).
+So on the other expirations the main test may pick up something that is not the expiration. Two candidates:
+(i) open interest built in the last days sits at strikes where the price has just been, and short-term reversal brings it back there;
+(ii) the next chain has its open interest at the same strikes and is hedged as well.
+
+E1. Equally fresh open interest (24, 25). For d = -4 ... 0, regressor log(1 + open interest of the chain expiring at E at the close of d-1).
+    Day 0 is the main test of the essay. Contrast: day 0 minus the mean of -4..-1; all, third Fridays, others. This is the decisive comparison.
+E2. Path controls (25). Main specification plus (a) distance cells of 20 bp x quintile, within date, of the return over the previous day, and the
+    same with the return over the previous five days; (b) number of the closes d-6..d-2 within 0.5% of the strike, and an indicator that the
+    strike lies between their minimum and maximum; (c) dummies for multiples of 2.5, 25, 50 and 100. Days -4..+4.
+E3. Days 0 and +1 with the open interest of the next chain at the same strike added (Fridays).
+Rule. If the contrast in E1 is positive (t > 2) for third Fridays and not for the others, the claim of the essay is restricted to third Fridays
+and the result on the other expirations is reported as not specific to the expiration.
