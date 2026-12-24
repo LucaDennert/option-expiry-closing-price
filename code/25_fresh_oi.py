@@ -49,6 +49,12 @@ for c in ("r1d", "r5d"):
 for j in range(2, 7):
     B[f"a{j}"] = B[f"a{j}"] * B.fac
 del px, W, L, A
+C = C.merge(D[["permno", "date", "prc"]].rename(columns={"date": "E", "prc": "prcE"}), on=["permno", "E"])
+C = C[(C.k / C.prcE - 1).abs() <= 0.5].drop(columns=["prcE", "oi1", "yr", "sh_other"])  # memory; the tests use 2% around the close
+C[["f0", "f1", "f2", "f3", "f4"]] = C[["f0", "f1", "f2", "f3", "f4"]].astype("float32")
+B = B.drop(columns=["a1"])
+for v_ in ("D", "fac", "lk", "b", "q", "u", "G", "share"):
+    globals().pop(v_, None)
 gc.collect()
 N = next_chain()
 S = 100 * L10
@@ -63,7 +69,9 @@ def est_path(z, deps, xs):
 
 
 for d_ in (0, -1, -2, -3, -4, 1, 2, 3, 4):
-    c = C.copy()
+    fresh = "f0" if d_ >= 0 else f"f{-d_}"
+    c = C[["permno", "E", "k", "third", "weekly", "facE", "iE", fresh]]
+    c = c[c[fresh].notna()].copy()  # strikes listed the evening before
     c["i"] = c.iE + d_
     c = c[c.i < len(SESS_D)]
     c["date"] = SESS_D[c.i.values.astype(int)]
@@ -71,17 +79,17 @@ for d_ in (0, -1, -2, -3, -4, 1, 2, 3, 4):
     c = c[np.isclose(c.fac, c.facE)]
     c = c[c.is_exp] if d_ == 0 else c[~c.is_exp]
     c["g"] = c.permno.astype(str) + "_" + c.E.dt.strftime("%Y%m%d")
-    fresh = "f0" if d_ >= 0 else f"f{-d_}"
-    c = grid2(c[c[fresh].notna()].copy())  # strikes listed the evening before
-    c["x"] = np.log1p(c[fresh])
-    c["lev"] = c[fresh] * 100 / c.shvol20.where(c.shvol20 > 0) * 100  # percent of average daily volume
+    c = c[(c.prev_close / c.k - 1).abs() <= 0.021].copy()
+    c = grid2(c)
+    c["x"] = np.log1p(c[fresh].astype("float64"))
+    c["lev"] = c[fresh].astype("float64") * 100 / c.shvol20.where(c.shvol20 > 0) * 100  # percent of average daily volume
     c["dx"] = c.pinx - c.midx
     P5 = c[[f"a{j}" for j in range(2, 7)]].values
     c["visits"] = np.nansum(np.abs(P5 / c.k.values[:, None] - 1) <= 0.005, axis=1).astype(float)
     c["between"] = ((c.k >= np.nanmin(P5, axis=1)) & (c.k <= np.nanmax(P5, axis=1))).astype(float)
     for m, nm in ((2.5, "r2p5"), (25, "r25_"), (50, "r50_"), (100, "r100_")):
         c[nm] = (np.isclose(c.k % m, 0) | np.isclose(c.k % m, m)).astype(float)
-    c = c.drop(columns=[f"a{j}" for j in range(1, 7)])
+    c = c.drop(columns=[f"a{j}" for j in range(2, 7)])
     for sub, m in [("all", None), ("third", c.third), ("other", ~c.third), ("third_weekly", c.third & c.weekly),
                    ("third_monthly", c.third & ~c.weekly)]:
         z = c if m is None else c[m]
@@ -89,6 +97,7 @@ for d_ in (0, -1, -2, -3, -4, 1, 2, 3, 4):
         v["lev"] = v.lev.clip(upper=v.lev.quantile(0.99))
         for nm, zz, x, s_ in (("log", z, "x", S), ("lev", v, "lev", 100)):
             for dep, r in est_many(zz, ["pin25", "pin10", "pinx", "midx", "dx"], [x]).items():
+                r["I"] = r["I"].astype("float32")
                 KEEP[nm, sub, dep, d_] = (r, x, s_)
                 note(f"{nm}_{sub}_{dep}_d{d_:+d}", r, scale=s_)
             if sub in ("all", "third", "other"):
@@ -101,7 +110,7 @@ for d_ in (0, -1, -2, -3, -4, 1, 2, 3, 4):
             f["xn"] = np.log1p(f.oi_next.fillna(0))
             note(f"next_{sub}_pin25_d{d_:+d}", est(f, "pin25", ["x", "xn"]), scale=S, contrasts=[("x", "xn")])
     json.dump(OUTD, open(OUT + "diag_fresh_oi.json", "w"), indent=1, default=float)
-    del c, z
+    del c, z, v, zz, m, r
     gc.collect()
 for kind, sub, dep in sorted({k_[:3] for k_ in KEEP}):
     z0, x, s_ = KEEP[kind, sub, dep, 0]
