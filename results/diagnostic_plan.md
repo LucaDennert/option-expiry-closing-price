@@ -74,3 +74,15 @@ E6. After E1-E5 were seen (written before estimation): on day 0, open interest o
 Decision after A-E: the main test of the essay uses open interest over volume, next to log(1 + open interest), and is judged on day 0 net of
 the eight days around it. Script 27 repeats with that regressor the checks that Table 2 already reported for the log: strikes at least
 0.60% apart, volatility deciles, strikes inside and outside the band at the previous close, closing midpoint, distribution of the distance.
+
+## G. Checks after a review, 25 December 2026 (30; written before estimation)
+
+G1. In the table by day the difference for all expirations (0.84 pp) is larger than for third Fridays (0.76) and for the others (0.55).
+    Suspected cause: open interest over volume is winsorised at the 99th percentile of each sample and day, so the cap differs. One cap
+    everywhere: 21.56% of daily volume, the 99th percentile on the expiration day over all expirations.
+G2. Strikes are chosen on each day within 2% of the close of the day before, so there is no look-ahead but the set changes. (a) Only
+    stock-expirations present on all nine days; (b) only strikes that were also within 2% of the close of E-5, before the window.
+G3. Is it depth, or the form of the regressor? Open interest in levels, alone and with open interest over volume; log(1 + OI) interacted
+    with the log of open interest near the price and with the log of average daily volume. The model predicts a positive and a negative
+    interaction of the same size. Then an interaction with the quoted half-spread.
+G4. One cent: closes exactly at the strike; 2 and 5 cents; stocks with a closing spread of at most two cents and wider.
