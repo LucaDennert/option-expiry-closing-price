@@ -65,3 +65,6 @@ E4. Added after test C was seen on day 0 and before any of this was estimated on
     outcomes 0.25%, 0.10%, one cent at the closing price, one cent at the midpoint, and their difference.
 E5. Third Fridays and other expirations differ in the stocks they contain. Third Fridays are therefore also split into stocks with weekly
     options (more than half of the stock's expirations of that year are not third Fridays) and stocks without.
+E6. After E1-E5 were seen (written before estimation): on day 0, open interest over volume against the same measure for the next chain at the
+    same strikes (Fridays); winsorising at 95% and at 99.9%; leaving out the quarterly third Fridays; leaving out the stock-days in the top
+    decile of open interest over volume; stocks above and below the median of average daily dollar volume.
