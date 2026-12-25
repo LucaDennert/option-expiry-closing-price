@@ -86,3 +86,17 @@ G3. Is it depth, or the form of the regressor? Open interest in levels, alone an
     with the log of open interest near the price and with the log of average daily volume. The model predicts a positive and a negative
     interaction of the same size. Then an interaction with the quoted half-spread.
 G4. One cent: closes exactly at the strike; 2 and 5 cents; stocks with a closing spread of at most two cents and wider.
+
+## H. Checks after a second review, 25 December 2026 (31, 32; written before estimation)
+
+H1. Table 2, panel D: the coefficient of the logarithm in the joint regression was not multiplied by log 10 (0.15 should be 0.34 for the
+    0.25% band and 0.04 should be 0.08 for the 0.10% band; same t). Corrected.
+H2. Strikes fixed before the window: every quoted strike within 2% (5%) of the close of E-5, followed from -4 to +4 wherever the price
+    goes, with distance bins out to 10%. Also strikes that are in the daily sample both on the expiration day and on day d (paired).
+H3. The next expiration at the same strikes: the first version read a strike that was not quoted for the next expiration as open interest
+    of zero. Now only strikes quoted for both expirations, same security, open interest of zero included, at least two strikes left. The
+    Fridays on which nothing expires are estimated again with the same data.
+H4. Form of the regressor. With an impact proportional to volatility over volume (Kyle) and a price density inversely proportional to
+    volatility, volatility drops out and the probability of pinning is proportional to OI/ADV; with a square-root impact, to its square
+    root. Alternatives: sqrt(OI/ADV), volatility x sqrt(OI/ADV), OI/ADV over volatility, and OI/ADV with its square root.
+Not done: concentration of open interest across strikes. The model gives no sign for it.
