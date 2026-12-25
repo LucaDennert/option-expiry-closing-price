@@ -1,13 +1,20 @@
-"""Step 28 - One CSV file with the estimates of steps 21-23 and 26 (units: percentage points; signed order: basis points).
+"""Step 28 - CSV files with the estimates of steps 21-23 and 26-27 (units: percentage points; signed order: basis points).
 
 Regressors: loi, l6, x = log(1 + open interest), effect of ten times more; advw, adv = open interest over average daily volume,
 effect of 1% of volume; H = order left by a long dealer, 1% of volume.
-Output: ~/essay_data/results/table19_diagnostics.csv
+Output: ~/essay_data/results/table17_volume.csv, table19_diagnostics.csv
 """
 import json
 import os
 
 OUT = os.path.expanduser("~/essay_data/results/")
+d = json.load(open(OUT + "table17_volume.json"))
+rows = ["row,regressor,obs,stock_days,stocks,mean_pct,b,se"]
+for n, v in d.items():
+    rows += [f"{n},{a},{v['nobs']},{v['groups']},{v['stocks']},{100 * v['mean']:.4g},{b['est']:.4g},{b['se']:.4g}"
+             for a, b in v.items() if isinstance(b, dict)]
+open(OUT + "table17_volume.csv", "w").write("\n".join(rows) + "\n")
+
 rows = ["test,estimate,regressor,obs,b,se"]
 for t in ("event_time", "main_forms", "signed_auction", "level_checks"):
     d = json.load(open(OUT + f"diag_{t}.json"))

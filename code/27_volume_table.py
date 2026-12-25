@@ -50,10 +50,11 @@ for lab, c in (("vol", "vd"), ("iv", "ivd")):
 
 J = json.load(open(OUT + "diag_fresh_oi.json"))
 rows = ["measure,sample,outcome," + ",".join(f"{a}{d:+d}" for d in range(-4, 5) for a in ("b", "se")) + ",m,sem,net,senet,netb,senetb,neta,seneta"]
-for m in ("lev", "log"):
+for m, os_ in (("lev", ["pin25", "pin10", "pinx", "midx", "dx"]), ("log", ["pin25", "pin10", "pinx", "midx", "dx"]),
+               ("levpath", ["pin25"]), ("logpath", ["pin25"])):
     for s in ("all", "third", "other"):
-        for o in ("pin25", "pin10", "pinx", "midx", "dx"):
-            c = [J[f"{m}_{s}_{o}_d{d:+d}"]["lev" if m == "lev" else "x"] for d in range(-4, 5)]
+        for o in os_:
+            c = [J[f"{m}_{s}_{o}_d{d:+d}"]["lev" if m[:3] == "lev" else "x"] for d in range(-4, 5)]
             c += [J[f"{m}_{s}_{o}_{w_}"] for w_ in ("mean_around", "day0_minus_around", "day0_minus_before", "day0_minus_after")]
             rows.append(f"{m},{s},{o}," + ",".join(f"{x['est']:.4f},{x['se']:.4f}" for x in c))
 open(OUT + "table18_event_time.csv", "w").write("\n".join(rows) + "\n")
