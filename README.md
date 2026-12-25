@@ -11,19 +11,20 @@ on the expiration day and on the eight trading days around it (CRSP and OptionMe
 **Main results**
 
 - A strike at the 90th percentile of expiring open interest over the stock's daily volume attracts the close within 0.25% more
-  often than one at the 10th: 0.95 pp on the expiration day, 0.84 pp more than on the eight days around it (t = 5.9), on an
+  often than one at the 10th: 0.95 pp on the expiration day, 0.84 pp more than on the eight days around it (t = 6.0), on an
   average of 9.2%. Open interest at the same strikes that expires at the next date has no effect.
-- Third Fridays 0.76 pp (t = 5.1); other expirations 0.55 pp (t = 2.2). With the logarithm of open interest the difference
+- With the strikes fixed five days before the expiration the difference is 0.43 pp on an average of 5.1% (t = 4.3).
+- Third Fridays 0.94 pp (t = 5.1); other expirations 0.55 pp (t = 2.5). With the logarithm of open interest the difference
   from the days around is 0.14 pp (t = 0.7) for the other expirations, so the evidence for them is weaker.
 - Most of the clustering is already in the closing midpoint. The last step, from the midpoint to the closing price, adds closes
-  within one cent of the strike on expiration days only (0.12 pp, t = 3.0).
+  within one cent of the strike on expiration days only (0.12 pp, t = 3.0), many of them exactly at the strike.
 - The direction of the closing move and its overnight reversal do not differ from what open interest that expires later predicts.
 - The size is within the range implied by the model for plausible price impact and net positions (0.25 to 2.9 pp).
 - The sign of dealer positions could not be recovered from prices and open interest (check on Cboe Open-Close signed volume,
   C1, Jul-Dec 2022: best balanced accuracy 55.1%, s.e. 1.0).
 
-The measure of the main test (open interest over volume) was adopted after seeing it on the expiration day; the days around it and
-the next expiration had not been looked at. `results/diagnostic_plan.md` documents the order of the tests, and
+The main test uses open interest over volume, the measure implied by the model; it was adopted after estimating it on the expiration
+day, before looking at the days around it and at the next expiration. `results/diagnostic_plan.md` documents the order of the tests, and
 
 `results/revision_plan.md` the corrections and checks of the earlier December 2026 revisions; each part was written before
 the estimates it describes were computed, except where it says otherwise.
@@ -69,9 +70,12 @@ code/
   23_main_test_forms.py    open interest over volume, calls and puts, one-cent closes, years, wider window (Table 2)
   24_extract_oi_days.py    open interest by strike on each of the four sessions before E
   25_fresh_oi.py           days -4 to +4 with equally recent open interest (Table 3, Figure 1)
-  26_level_checks.py       next expiration, winsorising, subsamples (Table 2 and its footnote)
+  26_level_checks.py       winsorising, subsamples (footnote to Table 2)
   27_volume_table.py       remaining rows of Tables 2 and 4
   28_export_diagnostics.py CSV files for the repository
+  30_review_checks.py      one winsorising threshold, fixed set of expirations, role of volume, closes exactly at the strike (Table 4)
+  31_extract_next_chain.py the next expiration on Fridays, strikes without open interest included
+  32_second_review.py      strikes fixed at the close of E-5 (Table 3), next expiration (Table 2, panel B), functional form
   29_model_size.py         effect implied by the model (Section 6.6; no data needed)
   14_compact_results.py    drops nuisance coefficients and rounds the files in results/ (run last)
 results/                   estimation output (aggregate statistics only)
@@ -81,12 +85,12 @@ paper/                     LaTeX source, bibliography, figure and compiled PDF
 ## Replication
 
 1. On the WRDS cloud (the scripts read and write `~/essay_data/`), run in this order: `01` to `06`, `08`,
-   `09_extract_demand.py`, `09_extract_demand.py --january`, `10`, `11a`, `12a_extract_near_iv.py`, `13`, `15` to `28`.
+   `09_extract_demand.py`, `09_extract_demand.py --january`, `10`, `11a`, `12a_extract_near_iv.py`, `13`, `15` to `27`, `30` to `32`, `28`.
    For Tables 12-13, download the Cboe Open-Close Volume Summary (C1, 1-minute, Jul-Dec 2022) from Cboe DataShop
    (free academic trial, available on request), run
    `python 11_cboe_openclose.py <cboe_folder> keys.txt` locally with the keys written by `11a`, copy `codes.txt` to
    `~/essay_data/cboe/`, and run `11b` and `12` on WRDS. Run `14_compact_results.py` last.
-   The extraction (`01`, `09`, `12a`, `20`, `24`) takes a few hours; the rest about two hours. Steps `21` to `27` need up to
+   The extraction (`01`, `09`, `12a`, `20`, `24`, `31`) takes a few hours; the rest about three hours. Steps `21` to `27`, `30` and `32` need up to
    20 GB of memory, so run them one at a time.
 2. Copy `~/essay_data/results_repo/*` into `results/`, then run `python code/07_figure.py`.
 3. Compile the paper: `cd paper && latexmk -pdf main.tex`.

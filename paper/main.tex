@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent The closing-auction price decides which expiring US equity options are exercised, and dealers who hedge those options trade in the same auction. In a reduced-form model based on \citet{Kyle1985}, a dealer who is long the options makes the auction clear at the strike whenever it would otherwise clear nearby, and the pull grows with the size of the position relative to the depth of the market. I test this by comparing strikes of the same stock on the same day, on 156,240 stock-days from 2016 to 2025. A strike with much expiring open interest relative to the stock's volume (90th percentile) attracts the close within 0.25\% more often than a strike with little (10th percentile): 0.95 percentage points on the expiration day, 0.84 more than on the eight trading days around it ($t=5.9$), on an average of 9.2\%. Most of the effect is already in the closing midpoint. The last step, from the midpoint to the auction price, puts additional closes within one cent of the strike, and it does so on expiration days only ($t=3.0$). The data do not show whether dealers are long or short, nor what a different settlement rule would do.
+\noindent The closing-auction price decides which expiring US equity options are exercised, and dealers who hedge those options trade in the same auction. In a reduced-form model based on \citet{Kyle1985}, a dealer who is long the options makes the auction clear at the strike whenever it would otherwise clear nearby, and the pull grows with the size of the position relative to the depth of the market. I test this by comparing strikes of the same stock on the same day, on 156,240 stock-days from 2016 to 2025. A strike with much expiring open interest relative to the stock's volume (90th percentile) attracts the close within 0.25\% more often than a strike with little (10th percentile): 0.95 percentage points on the expiration day, 0.84 more than on the eight trading days around it ($t=6.0$), on an average of 9.2\%. Most of the effect is already in the closing midpoint. The last step, from the midpoint to the auction price, puts additional closes within one cent of the strike, often exactly on it, and it does so on expiration days only ($t=3.0$). The data do not show whether dealers are long or short, nor what a different settlement rule would do.
 \end{abstract}
 
 \section{Introduction}
@@ -98,7 +98,14 @@ An option that expires at a later date is also hedged, but its delta changes smo
 
 \paragraph{Short dealer: two prices.} A short dealer trades in the opposite direction, $h(p)=N[q(p)-\Delta_0]$: she buys above the strike and sells below it. An ordinary limit order cannot express this, because she wants to buy only if the price is high enough. She can adjust market-on-close orders to the indicative price, or use an order with a second limit. Deutsche B\"orse introduced one in 2011 for exactly this purpose, the Strike Match Order, with a minimum price for purchases and a maximum price for sales, valid in the closing auction \citep{TheTrade2011}. The auction can clear above the strike, at $\tilde p+\lambda N(1-\Delta_0)$, if $\tilde p>K-\lambda N(1-\Delta_0)$, or below it, at $\tilde p-\lambda N\Delta_0$, if $\tilde p<K+\lambda N\Delta_0$. Between these two limits both prices are possible, and they are $\lambda N$ apart.\footnote{A third solution, at the strike itself, is unstable: a small change in the indicative price moves the dealer's orders away from it. With the smooth delta of equation~\eqref{eq:hedge} there is a range of $\tilde p$ with three solutions, the outer two stable, once $\lambda N\phi(0)/s_c>1$, where $\phi$ is the normal density. As $s_c$ goes to zero this holds for any short position.} A small change in order flow can then move the close by $\lambda N$ across the strike, and so change which options are exercised. This is the sense in which I call the short case \emph{fragile}: multiple prices and jumps of bounded size, not the absence of a price. With a long dealer the price is unique but it can be held at the strike, away from the value that order flow would otherwise give it. Which case applies depends on who holds the options, not on any feature of the auction.
 
-\paragraph{Mapping to the data.} What matters in the model is $\lambda N$, and neither part of it is observed. For the depth I assume that price impact is inversely related to the stock's normal volume, so that $\lambda N$ is proportional to the hedged position in shares over average daily volume. For the position I use open interest at the strike. This has a limit: open interest is a gross quantity and $N$ is the dealers' net position, so it ranks strikes correctly only if dealers hold a similar share of the open interest at each of them. The regressor of the main test is therefore \emph{open interest over volume}. Comparing strikes of the same stock on the same day removes any error in depth that is common to them. The model describes one auction, but equation~\eqref{eq:hedge} holds for any round of trading in which the dealer adjusts its hedge: if dealers hedge during the expiration day, the pull builds up in continuous trading and the closing auction only adds the last step.
+\paragraph{From the model to the regression.} What matters in the model is $\lambda N$, and neither part of it is observed. Two assumptions turn it into something that can be measured. First, the dealer's net position is a share $\theta$ of the open interest at the strike, $N=\theta\times 100\times\mathrm{OI}$. Second, depth is that of Kyle's model, where $\lambda=\sigma_v/(2\sigma_u)$: price impact rises with the uncertainty about the value of the stock, $\sigma_v$, and falls with the amount of uninformed trading, $\sigma_u$. I take the first to be proportional to the stock's volatility in dollars, $K\sigma$, and the second to its average daily volume, ADV. If the undistorted price is roughly normal around the previous close $P_0$ with standard deviation $K\sigma$, and the band is narrow, the probability of pinning is the density of the price at the strike times the width of the band:
+\begin{equation}
+\Pr(p=K)\;\approx\;\underbrace{\frac{\phi(d)}{K\sigma}}_{\text{density}}\times\underbrace{\lambda N}_{\text{width}}\;=\;\kappa\,\theta\,\phi(d)\,\frac{100\,\mathrm{OI}}{\mathrm{ADV}},\qquad d=\frac{K-P_0}{K\sigma},
+\label{eq:prob}
+\end{equation}
+where $\kappa$ is a constant. Volatility cancels. In a volatile stock the same order moves the price more, so the band is wider, but the price is less likely to be near any given strike. What remains is \emph{open interest over volume}, which is the regressor of the main test, and $\phi(d)$, which is why the regression controls for the distance of the strike from the previous close interacted with volatility. The logarithm of open interest has no such interpretation, because it ignores depth.
+
+Two limits follow from the assumptions. Open interest is a gross quantity and $N$ is a net one, so the regressor ranks strikes correctly only if dealers hold a similar share $\theta$ of the open interest at each of them. And the model describes one auction, while equation~\eqref{eq:hedge} holds for any round of trading in which the dealer adjusts its hedge: if dealers hedge during the expiration day, the pull builds up in continuous trading and the closing auction only adds the last step.
 
 \section{Data}
 \label{sec:data}
@@ -119,11 +126,11 @@ An option that expires at a later date is also hedged, but its delta changes smo
 \mathrm{Pin}_{i,t,k} = \beta\,\frac{\mathrm{OI}_{i,t,k}}{\mathrm{ADV}_{i,t}} + \mu_{d(i,t,k),v(i,t)} + \rho_k + \alpha_{i,t} + \varepsilon_{i,t,k},
 \label{eq:strike}
 \end{equation}
-where $\mathrm{Pin}_{i,t,k}$ is one if the close lies within the band around strike $k$. The fixed effect $\alpha_{i,t}$ absorbs everything that is common to a stock on a day. $\mu_{d,v}$ are fixed effects for 10-bp bins of the signed distance between the previous close and the strike, interacted with terciles of 20-day volatility, and $\rho_k$ are indicators for multiples of 1, 5 and 10 dollars, because both open interest and prices may favour round numbers. Each stock-day has the same weight, the regressor is winsorised at its 99th percentile, and standard errors are clustered by stock and by date. P1 predicts $\beta>0$. I report $\beta$ multiplied by the distance between the 90th and the 10th percentile of the regressor.
+where $\mathrm{Pin}_{i,t,k}$ is one if the close lies within the band around strike $k$. The fixed effect $\alpha_{i,t}$ absorbs everything that is common to a stock on a day. $\mu_{d,v}$ are fixed effects for 10-bp bins of the signed distance between the previous close and the strike, interacted with terciles of 20-day volatility, and $\rho_k$ are indicators for multiples of 1, 5 and 10 dollars, because both open interest and prices may favour round numbers. Each stock-day has the same weight, the regressor is capped at 21.6\% of daily volume (its 99th percentile on expiration days) in all samples and on all days, and standard errors are clustered by stock and by date. P1 predicts $\beta>0$. I report $\beta$ multiplied by the distance between the 90th and the 10th percentile of the regressor.
 
-\paragraph{Second comparison: the days around the expiration.} Strikes with much open interest may attract the price for reasons that have nothing to do with the expiration: traders like them, or the price has just been there. If so, they should attract it on any day. I estimate equation~\eqref{eq:strike} for the same expiring contracts separately on each of the trading days $-4$ to $+4$, leaving out days on which the stock has another expiration. The estimate of interest is the coefficient on the expiration day minus the average of the other eight. On the expiration day itself I also add the open interest of the \emph{next} expiration at the same strikes, which should have no effect.
+\paragraph{Second comparison: the days around the expiration.} Strikes with much open interest may attract the price for reasons that have nothing to do with the expiration: traders like them, or the price has just been there. If so, they should attract it on any day. I estimate equation~\eqref{eq:strike} for the same expiring contracts separately on each of the trading days $-4$ to $+4$, leaving out days on which the stock has another expiration. On each day the strikes are those within 2\% of the close of the day before, so their choice uses no later information. Because the set of strikes then changes from day to day, I also fix it before the window, at the strikes within 2\% (or 5\%) of the close of day $-5$, and follow them wherever the price goes. The estimate of interest is the coefficient on the expiration day minus the average of the other eight. On the expiration day itself I also add the open interest of the \emph{next} expiration at the same strikes, for the strikes quoted for both expirations. It should have no effect.
 
-\paragraph{How the test was chosen.} The first version of this test used the logarithm of open interest and no days around the expiration. The model asks for the position relative to depth, so open interest over volume is the measure it implies, but I adopted it only after seeing that it explains closes on the expiration day better than the logarithm. The estimates of the expiration day alone are therefore not a clean test of it. The eight other days and the comparison with the next expiration had not been looked at with this measure when I fixed the comparison, so they carry more weight. Results with the logarithm are reported next to the main ones throughout, and the order in which the tests were planned and run is documented in the replication repository.
+\paragraph{Order of the tests.} A first version of this test used the logarithm of open interest and no days around the expiration. I moved to open interest over volume, the measure of equation~\eqref{eq:prob}, after estimating both on the expiration day. The days around the expiration and the next expiration had not been looked at with it, so I rely mostly on those two comparisons. Results with the logarithm are reported next to the main ones; under the rule I had written down for them, they would limit the conclusion to third Fridays. The replication repository documents the order in which the tests were planned and run.
 
 \paragraph{Direction of the closing move and reversal.} For P2 and P3 the unit is the stock-day and the regressor is the order that a dealer long all the open interest would still have to execute at the closing midpoint. Applying equation~\eqref{eq:hedgeexp} to each strike,
 \begin{equation}
@@ -139,7 +146,7 @@ where the sum runs over the expiring strikes within 5\% of $M$, 100 is the contr
 
 Stocks with expiring options are larger and more liquid than the rest of the sample (Table~\ref{tab:desc}), which is why no test compares them directly with the others without fixed effects.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Descriptive statistics, Fridays and expiration Thursdays}
@@ -167,13 +174,13 @@ No listed options & 279,681 & 3,268 & 45.5 & 99.6 & 35.8 & 0.19 \\
 
 \paragraph{The expiration day.} Table~\ref{tab:strike} reports equation~\eqref{eq:strike} on 626,878 strikes: 156,240 stock-days of 1,415 stocks, with four strikes on average. Going from the 10th to the 90th percentile of open interest over volume raises the probability of closing within 0.25\% of a strike by 0.95 percentage points (pp; $t=7.1$), against an average of 9.2\%, and that of closing within one cent of it by 0.33~pp ($t=6.7$), against 1.0\%. The size of the stock, its news and the liquidity of the day cannot explain this, because they are the same for all its strikes. The estimates are similar on third Fridays and on the other expirations, when the strikes are far enough apart for their bands not to overlap, and when the distance controls use deciles of implied volatility. Calls and puts have the same coefficient, as put--call parity implies in the model.\footnote{The two coefficients, in the same regression, are 0.99~pp ($t=5.0$) for calls and 0.98~pp ($t=3.8$) for puts, rescaled in the same way. Other checks for the 0.25\% band: 0.98~pp ($t=6.4$) without the quarterly third Fridays; 0.89~pp ($t=4.6$) without the tenth of stock-days with the highest open interest over volume; 0.90 and 0.97~pp for stocks above and below the median dollar volume of the day; 1.25 and 0.76~pp when the regressor is winsorised at its 95th and at its 99.9th percentile.}
 
-\paragraph{Open interest that expires later has no effect.} In Panel~B the open interest of the next expiration, at the same strikes and measured in the same way, enters the same regression. It adds 0.13~pp ($t=1.1$), against 0.95~pp for the open interest that expires that day; the difference has a $t$-statistic of 4.5.
+\paragraph{Open interest that expires later has no effect.} In Panel~B the open interest of the next expiration, at the same strikes and measured in the same way, enters the same regression. It adds 0.11~pp ($t=0.9$), against 0.90~pp for the open interest that expires that day; the difference has a $t$-statistic of 4.2. One result does not fit. On the Fridays on which nothing expires, the open interest of the next expiration has a negative coefficient ($-0.40$~pp, $t=-2.0$), where the model predicts none. I have no explanation for it. It does not affect the comparison in Panel~B, which is made on the same day and at the same strikes.
 
 \paragraph{Prices stay at the strike and also reach it.} The effect is 2.1~pp for strikes that are already within 0.25\% of the previous close and 0.8~pp ($t=6.3$) for the others, where the price must move to get there (Panel~C). The additional closes come mostly from distances between 1\% and 2\% of the strike, whose probability falls by 0.9~pp ($t=-5.4$); the probability of ending farther than 2\% away does not fall. The pull is local, as in the model, where it acts only inside a band and by a bounded amount.
 
-\paragraph{The position relative to depth is what matters.} When the two measures enter together (Panel~D), open interest over volume keeps most of its coefficient ($t=4.4$) and the logarithm of open interest is not significant ($t=1.8$). This is what equation~\eqref{eq:eq} implies: the width of the band is $\lambda N$, not $N$. Part of the difference may come from the functional form, since the logarithm compresses the large positions for which the effect should be strongest.
+\paragraph{The position relative to depth is what matters.} When the two measures enter together (Panel~D), open interest over volume keeps most of its coefficient ($t=4.4$) and the logarithm is not significant ($t=1.8$). This could be a matter of functional form, since the logarithm compresses the large positions for which the effect should be strongest. Two further results point to depth. Open interest in levels, not divided by volume, has no effect once open interest over volume is included ($t=0.3$ against 5.4). And the effect of the logarithm grows with the amount of open interest near the price and falls with the stock's volume, net of the days around the expiration ($t=5.3$ and $-2.3$), as equation~\eqref{eq:prob} implies. A concave impact would make the probability of pinning proportional to the square root of open interest over volume. On the expiration day this form fits about as well; net of the other days the linear form does better ($t=3.2$ against $-1.1$ when both are included).
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Main test: closing near a strike on the expiration day (percentage points)}
@@ -187,43 +194,43 @@ No listed options & 279,681 & 3,268 & 45.5 & 99.6 & 35.8 & 0.19 \\
 \midrule
 \multicolumn{5}{l}{\emph{Panel A. Expiring open interest over volume, 90th against 10th percentile}} \\
 \quad All expirations & $\mathbf{0.95}$ & $\mathbf{0.63}$ & $\mathbf{0.33}$ & 156,240 \\
- & $(7.1)$ & $(6.8)$ & $(6.7)$ & \\
-\quad Third Fridays & $\mathbf{0.81}$ & $\mathbf{0.60}$ & $\mathbf{0.29}$ & 43,878 \\
- & $(5.5)$ & $(5.9)$ & $(5.2)$ & \\
-\quad Other expirations & $\mathbf{0.96}$ & $\mathbf{0.61}$ & $\mathbf{0.37}$ & 112,362 \\
- & $(4.1)$ & $(4.2)$ & $(4.4)$ & \\
+ & $(7.1)$ & $(6.8)$ & $(6.7)$ &  \\
+\quad Third Fridays & $\mathbf{0.98}$ & $\mathbf{0.65}$ & $\mathbf{0.33}$ & 43,878 \\
+ & $(5.5)$ & $(5.1)$ & $(5.1)$ &  \\
+\quad Other expirations & $\mathbf{0.83}$ & $\mathbf{0.56}$ & $\mathbf{0.33}$ & 112,362 \\
+ & $(4.2)$ & $(4.3)$ & $(4.4)$ &  \\
 \quad Strikes at least 0.60\% apart & $\mathbf{1.01}$ & $\mathbf{0.67}$ & $\mathbf{0.35}$ & 142,569 \\
- & $(7.1)$ & $(6.9)$ & $(6.6)$ & \\
+ & $(7.1)$ & $(6.9)$ & $(6.6)$ &  \\
 \quad Distance controls by implied-volatility decile & $\mathbf{0.96}$ & $\mathbf{0.63}$ & $\mathbf{0.33}$ & 156,058 \\
- & $(7.2)$ & $(6.9)$ & $(6.8)$ & \\
+ & $(7.2)$ & $(6.9)$ & $(6.8)$ &  \\
 \midrule
 \multicolumn{5}{l}{\emph{Panel B. Same strikes, two expirations (Fridays)}} \\
-\quad Open interest expiring that day & $\mathbf{0.95}$ & $\mathbf{0.63}$ & $\mathbf{0.34}$ & 151,453 \\
- & $(6.9)$ & $(6.7)$ & $(6.7)$ & \\
-\quad Open interest of the next expiration & 0.13 & 0.05 & 0.04 &  \\
- & $(1.1)$ & $(0.7)$ & $(0.9)$ & \\
-\quad Difference & $\mathbf{0.82}$ & $\mathbf{0.59}$ & $\mathbf{0.30}$ &  \\
- & $(4.5)$ & $(5.0)$ & $(4.4)$ & \\
+\quad Open interest expiring that day & $\mathbf{0.90}$ & $\mathbf{0.62}$ & $\mathbf{0.33}$ & 150,702 \\
+ & $(6.4)$ & $(6.5)$ & $(6.6)$ &  \\
+\quad Open interest of the next expiration & 0.11 & 0.04 & 0.03 &  \\
+ & $(0.9)$ & $(0.6)$ & $(0.7)$ &  \\
+\quad Difference & $\mathbf{0.79}$ & $\mathbf{0.58}$ & $\mathbf{0.30}$ &  \\
+ & $(4.2)$ & $(4.9)$ & $(4.5)$ &  \\
 \midrule
 \multicolumn{5}{l}{\emph{Panel C. By starting point}} \\
 \quad Strikes within 0.25\% of the previous close & $\mathbf{2.07}$ & $\mathbf{1.28}$ & $\mathbf{0.48}$ & 156,240 \\
- & $(5.5)$ & $(5.4)$ & $(3.7)$ & \\
+ & $(5.5)$ & $(5.4)$ & $(3.7)$ &  \\
 \quad Strikes farther away & $\mathbf{0.81}$ & $\mathbf{0.55}$ & $\mathbf{0.31}$ &  \\
- & $(6.3)$ & $(6.1)$ & $(6.8)$ & \\
+ & $(6.3)$ & $(6.1)$ & $(6.8)$ &  \\
 \midrule
 \multicolumn{5}{l}{\emph{Panel D. Which measure of open interest? (ten times more for the logarithm)}} \\
 \quad Logarithm of open interest, alone & $\mathbf{0.93}$ & $\mathbf{0.53}$ & $\mathbf{0.27}$ & 156,240 \\
- & $(6.2)$ & $(5.7)$ & $(5.5)$ & \\
+ & $(6.2)$ & $(5.7)$ & $(5.5)$ &  \\
 \quad Together: open interest over volume & $\mathbf{0.77}$ & $\mathbf{0.58}$ &  & 156,240 \\
- & $(4.4)$ & $(5.1)$ &  & \\
-\quad Together: logarithm of open interest & 0.15 & 0.04 &  &  \\
- & $(1.8)$ & $(0.7)$ &  & \\
+ & $(4.4)$ & $(5.1)$ &  &  \\
+\quad Together: logarithm of open interest & 0.34 & 0.08 &  &  \\
+ & $(1.8)$ & $(0.7)$ &  &  \\
 \midrule
 Average probability & 9.2\% & 3.8\% & 1.0\% & \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Equation~\eqref{eq:strike}, strikes within 2\% of the previous close, stock-days with at least two of them, early closes excluded; 626,878 strikes and 1,415 stocks in the first row. Panels A--C: coefficient of open interest over average daily volume, multiplied by the distance between its 90th percentile (6.3\% of volume) and its 10th (0.2\%). All regressions include stock~$\times$ date fixed effects, 10-bp bins of the signed starting distance~$\times$ volatility tercile, and indicators for multiples of 1, 5 and 10 dollars; each stock-day has weight one. Panels B and~C: one regression each per column. $t$-statistics in parentheses, standard errors clustered by stock and date; bold: significant at 5\%.
+\item Equation~\eqref{eq:strike}, strikes within 2\% of the previous close, stock-days with at least two of them, early closes excluded; 626,878 strikes and 1,415 stocks in the first row. Panels A--C: coefficient of open interest over average daily volume, multiplied by the distance between its 90th percentile (6.3\% of volume) and its 10th (0.2\%). All regressions include stock~$\times$ date fixed effects, 10-bp bins of the signed starting distance~$\times$ volatility tercile, and indicators for multiples of 1, 5 and 10 dollars; each stock-day has weight one. Panels B and~C: one regression each per column; Panel~B: strikes quoted for both expirations. $t$-statistics in parentheses, standard errors clustered by stock and date; bold: significant at 5\%.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -231,18 +238,20 @@ Average probability & 9.2\% & 3.8\% & 1.0\% & \\
 \subsection{The clustering belongs to the expiration day}
 \label{sec:event}
 
-\paragraph{The effect appears on the expiration day and disappears the day after.} Figure~\ref{fig:event}(a) follows the same contracts from four trading days before the expiration to four days after it. The effect is 0.95~pp on the expiration day and 0.11~pp on average on the other eight, so 0.84~pp belong to the expiration ($t=5.9$, Table~\ref{tab:event}). The largest of the other coefficients, 0.28~pp, is that of the day before, when hedging of contracts that are about to expire may already have begun. The difference is the same when the controls include the recent path of the price, which would matter if open interest were built at strikes that the price had just visited and to which it tends to return.
+\paragraph{The effect appears on the expiration day and disappears the day after.} Figure~\ref{fig:event}(a) follows the same contracts from four trading days before the expiration to four days after it. The effect is 0.95~pp on the expiration day and 0.11~pp on average on the other eight, so 0.84~pp belong to the expiration ($t=6.0$, Table~\ref{tab:event}). The largest of the other coefficients, 0.28~pp, is that of the day before, when hedging of contracts that are about to expire may already have begun. 
 
-\begin{figure}[ht]
+\paragraph{The result does not depend on how the strikes are chosen.} With the strikes fixed before the window the difference is 0.43~pp ($t=4.3$, Panel~B of the table). The coefficient is smaller because many of those strikes are far from the price by then, but so is the average probability, 5.1\%, and the ratio of the two is about the same. At the strikes within 5\% it is 0.34~pp on 3.8\% ($t=6.6$), on 243,634 stock-days, because this wider set lets in stocks whose strikes are far apart. The estimate is 0.97~pp for the expirations that can be observed on all nine days, and 0.85~pp when the controls include the recent path of the price, which would matter if open interest were built at strikes that the price had just visited and to which it tends to return.
+
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/event_time.pdf}
 \caption{Effect of open interest over volume (90th against 10th percentile) on each trading day around the expiration, in percentage points, with 95\% confidence intervals. (a)~Probability that the close is within 0.25\% of the strike. (b)~Probability that the closing price is within one cent of the strike minus the probability that the closing midpoint is.}
 \label{fig:event}
 \end{figure}
 
-\paragraph{Third Fridays are clear; the other expirations depend on the measure.} On third Fridays the difference is 0.76~pp ($t=5.1$). On the other expirations it is 0.55~pp ($t=2.2$), because the coefficient is above zero on the other days too (0.41~pp). The two differences are not statistically distinguishable ($t=0.7$). With the logarithm of open interest the picture is less favourable (Panel~B). The difference is 0.50~pp for ten times more open interest over all expirations ($t=3.1$) and 0.96~pp on third Fridays ($t=3.5$), but only 0.14~pp ($t=0.7$) on the others, where strikes with many open contracts attract closes on every day of the window. A test on the expiration day alone would have read that everyday attraction as an effect of the expiration. I do not know where it comes from. The controls for the recent path reduce it by about a quarter; other contracts at the same strikes, which are hedged as well, may account for the rest. The evidence for expirations other than third Fridays is therefore weaker.
+\paragraph{Third Fridays are clear; the other expirations depend on the measure.} On third Fridays the difference is 0.94~pp ($t=5.1$). On the other expirations it is 0.55~pp ($t=2.5$), partly because the coefficient is above zero on the other days too (0.28~pp). The two differences are not statistically distinguishable ($t=1.4$). With the logarithm of open interest the picture is less favourable (Panel~C). The difference is 0.50~pp for ten times more open interest over all expirations ($t=3.1$) and 0.96~pp on third Fridays ($t=3.5$), but only 0.14~pp ($t=0.7$) on the others, where strikes with many open contracts attract closes on every day of the window. A test on the expiration day alone would have read that everyday attraction as an effect of the expiration. I do not know where it comes from. The controls for the recent path reduce it by about a quarter; other contracts at the same strikes, which are hedged as well, may account for the rest. The evidence for expirations other than third Fridays is therefore weaker.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{The expiration day against the eight trading days around it (percentage points)}
@@ -258,15 +267,23 @@ Average probability & 9.2\% & 3.8\% & 1.0\% & \\
 \midrule
 \multicolumn{6}{l}{\emph{Panel A. Open interest over volume, 90th against 10th percentile}} \\
 \quad All expirations & $\mathbf{0.95}$ & $\mathbf{0.11}$ & $\mathbf{0.84}$ & $\mathbf{0.31}$ & $\mathbf{0.12}$ \\
- & $(7.1)$ & $(2.5)$ & $(5.9)$ & $(6.0)$ & $(3.0)$ \\
-\quad Third Fridays & $\mathbf{0.81}$ & 0.05 & $\mathbf{0.76}$ & $\mathbf{0.28}$ & $\mathbf{0.12}$ \\
- & $(5.5)$ & $(1.2)$ & $(5.1)$ & $(4.8)$ & $(2.7)$ \\
-\quad Other expirations & $\mathbf{0.96}$ & $\mathbf{0.41}$ & $\mathbf{0.55}$ & $\mathbf{0.32}$ & 0.13 \\
- & $(4.1)$ & $(4.2)$ & $(2.2)$ & $(3.6)$ & $(1.8)$ \\
-\quad All, controls for recent path & $\mathbf{0.91}$ & 0.05 & $\mathbf{0.85}$ & & \\
- & $(6.7)$ & $(1.2)$ & $(6.0)$ & & \\
+ & $(7.1)$ & $(2.5)$ & $(6.0)$ & $(6.0)$ & $(3.0)$ \\
+\quad Third Fridays & $\mathbf{0.98}$ & 0.04 & $\mathbf{0.94}$ & $\mathbf{0.31}$ & $\mathbf{0.13}$ \\
+ & $(5.5)$ & $(0.7)$ & $(5.1)$ & $(4.6)$ & $(2.4)$ \\
+\quad Other expirations & $\mathbf{0.83}$ & $\mathbf{0.28}$ & $\mathbf{0.55}$ & $\mathbf{0.30}$ & 0.11 \\
+ & $(4.2)$ & $(3.4)$ & $(2.5)$ & $(3.8)$ & $(1.8)$ \\
 \midrule
-\multicolumn{6}{l}{\emph{Panel B. Ten times more open interest (logarithm)}} \\
+\multicolumn{6}{l}{\emph{Panel B. The same, other ways to choose the strikes and controls (all expirations)}} \\
+\quad Strikes within 2\% of the close of day $-5$ & $\mathbf{0.48}$ & 0.05 & $\mathbf{0.43}$ & $\mathbf{0.14}$ & $\mathbf{0.07}$ \\
+ & $(5.0)$ & $(1.5)$ & $(4.3)$ & $(3.9)$ & $(2.4)$ \\
+\quad Strikes within 5\% of the close of day $-5$ & $\mathbf{0.44}$ & $\mathbf{0.10}$ & $\mathbf{0.34}$ & $\mathbf{0.14}$ & 0.02 \\
+ & $(8.8)$ & $(5.6)$ & $(6.6)$ & $(5.4)$ & $(1.2)$ \\
+\quad Expirations observed on all nine days & $\mathbf{1.10}$ & $\mathbf{0.13}$ & $\mathbf{0.97}$ & $\mathbf{0.36}$ & $\mathbf{0.11}$ \\
+ & $(6.6)$ & $(2.3)$ & $(5.5)$ & $(5.5)$ & $(2.0)$ \\
+\quad Controls for the recent path of the price & $\mathbf{0.91}$ & 0.05 & $\mathbf{0.85}$ &  &  \\
+ & $(6.7)$ & $(1.2)$ & $(6.0)$ &  &  \\
+\midrule
+\multicolumn{6}{l}{\emph{Panel C. Ten times more open interest (logarithm)}} \\
 \quad All expirations & $\mathbf{0.93}$ & $\mathbf{0.43}$ & $\mathbf{0.50}$ & $\mathbf{0.21}$ & $\mathbf{0.12}$ \\
  & $(6.2)$ & $(7.0)$ & $(3.1)$ & $(4.0)$ & $(2.8)$ \\
 \quad Third Fridays & $\mathbf{1.20}$ & $\mathbf{0.24}$ & $\mathbf{0.96}$ & $\mathbf{0.31}$ & 0.15 \\
@@ -276,7 +293,7 @@ Average probability & 9.2\% & 3.8\% & 1.0\% & \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Specification of Table~\ref{tab:strike}, estimated separately on each of the trading days $-4$ to $+4$ around the expiration $E$, on the strikes of the contracts that expire on $E$. Before and on $E$ the regressor is the open interest of the previous evening; after $E$ it is the last open interest before the expiration. Other days: average of the eight coefficients. Last two columns: expiration day minus other days, for closes within one cent of the strike, and for the indicator of the closing price minus that of the closing midpoint. Days on which the stock has another expiration are left out. Path controls: 20-bp bins of the signed distance interacted with quintiles of the stock's return over the previous day and over the previous five days, the number of recent closes near the strike, an indicator that the strike lies within their range, and finer round-number indicators. $t$-statistics in parentheses, standard errors clustered by stock and date across all days; bold: significant at 5\%.
+\item Specification of Table~\ref{tab:strike}, estimated separately on each of the trading days $-4$ to $+4$ around the expiration $E$, on the strikes of the contracts that expire on $E$. Before and on $E$ the regressor is the open interest of the previous evening; after $E$ it is the last open interest before the expiration. Other days: average of the eight coefficients. Last two columns: expiration day minus other days, for closes within one cent of the strike, and for the indicator of the closing price minus that of the closing midpoint. Days on which the stock has another expiration are left out. Panel~B, first two rows: every quoted strike within the stated distance of the close of day $-5$ is followed on all days, with distance bins out to 10\%; the average probability of closing within 0.25\% on the expiration day is 5.1\% and 3.8\%. Path controls: 20-bp bins of the signed distance interacted with quintiles of the stock's return over the previous day and over the previous five days, the number of recent closes near the strike, an indicator that the strike lies within their range, and finer round-number indicators. $t$-statistics in parentheses, standard errors clustered by stock and date across all days; bold: significant at 5\%.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -288,11 +305,13 @@ Average probability & 9.2\% & 3.8\% & 1.0\% & \\
 
 \paragraph{Most of the clustering is there before the auction clears.} The tests above use the official close, which ends a full day of trading. Table~\ref{tab:where} repeats the test with the closing midpoint in place of the closing price. Within 0.25\% of the strike, 0.88 of the 0.95~pp are already in the midpoint; within 0.10\%, all of it. This is what one expects if dealers adjust their hedges during the day as the delta converges. It does not show that the clustering would exist without the auction, because both exchanges publish indicative auction information in the last ten minutes of trading and the midpoint may already reflect the price that traders expect.
 
-\paragraph{The auction puts prices on the strike.} The model predicts a close \emph{at} the strike, not only near it. Within one cent, the effect is 0.20~pp for the midpoint and 0.33~pp for the closing price. The last step thus adds 0.13~pp ($t=3.4$), on an average difference of 0.3~pp between the two probabilities. Trade prices fall on round values more often than midpoints do on any day, so the comparison with the other days is essential here. Figure~\ref{fig:event}(b) shows it: the effect of the last step is 0.01~pp on average on the eight other days, and the difference is 0.12~pp ($t=3.0$). It is similar on third Fridays and on the other expirations, although the latter estimate is not significant on its own ($t=1.8$). About two fifths of the additional closes within one cent of the strike (0.12 of 0.31~pp) are therefore formed between the midpoint and the auction price. This is the only effect in the essay that can be placed in the auction rather than in the trading day.
+\paragraph{The auction puts prices on the strike.} The model predicts a close \emph{at} the strike, not only near it. Within one cent, the effect is 0.20~pp for the midpoint and 0.33~pp for the closing price. The last step thus adds 0.13~pp ($t=3.4$), on an average difference of 0.3~pp between the two probabilities. Trade prices fall on round values more often than midpoints do on any day, so the comparison with the other days is essential here. Figure~\ref{fig:event}(b) shows it: the effect of the last step is 0.01~pp on average on the eight other days, and the difference is 0.12~pp ($t=3.0$). It is similar on third Fridays and on the other expirations, although the latter estimate is not significant on its own ($t=1.8$). The tick size and the quoted spread are the same for all the strikes of a stock on a day, and the regression controls for round strikes, so neither can produce it. With the strikes fixed before the window it is also there for the 2\% set ($t=2.4$) but not for the 5\% set ($t=1.2$), where most strikes are too far from the price for the last cents to matter.
 
-The reading depends on the quotes being recorded before the auction. On the one day on which I can check (Appendix~\ref{app:proxy}), where the last quote before 16:00 and the first quote after it differ, CRSP's quote matches the later one for about a fifth of the stocks. For those stocks the midpoint may already contain the auction price. This would make the last step look smaller than it is, not larger.
+The strictest version of the prediction is a close exactly equal to the strike, which happens for 0.4\% of strikes. Going from the 10th to the 90th percentile of open interest over volume raises this probability by 0.12~pp ($t=3.5$), 0.10~pp more than on the other days ($t=3.0$), and has no effect on the probability that the midpoint equals the strike. Within two or five cents, instead, the closing price and the midpoint show no significant difference. The last step does not bring prices from far away: it takes prices that are already a few cents from the strike and puts them on it. About two fifths of the additional closes within one cent (0.12 of 0.31~pp) appear between the midpoint recorded by CRSP and the closing price. If that midpoint precedes the auction, this is the part of the effect that belongs to the auction and not to the trading day.
 
-\begin{table}[ht]
+Whether it does can be checked on one day only. On that day (Appendix~\ref{app:proxy}), where the last quote before 16:00 and the first quote after it differ, CRSP's quote matches the later one for about a fifth of the stocks. For those stocks the midpoint may already contain the auction price. This would make the last step look smaller than it is, not larger.
+
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Before and in the auction: closing midpoint and closing price on the expiration day}
@@ -311,6 +330,8 @@ The reading depends on the quotes being recorded before the auction. On the one 
  & $(6.8)$ & $(7.7)$ & $(-1.0)$ & & \\
 \quad Within one cent of the strike & $\mathbf{0.33}$ & $\mathbf{0.20}$ & $\mathbf{0.13}$ & 1.0\% & 0.7\% \\
  & $(6.7)$ & $(5.0)$ & $(3.4)$ & & \\
+\quad Exactly at the strike & $\mathbf{0.12}$ & 0.01 & $\mathbf{0.11}$ & 0.4\% & 0.05\% \\
+ & $(3.5)$ & $(0.8)$ & $(3.2)$ & & \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
@@ -326,7 +347,7 @@ Table~\ref{tab:signed} tests P2 and P3 with the order $H$ of equation~\eqref{eq:
 
 The size of closing moves tells a similar story (Appendix~\ref{app:size}). Among optionable stocks they are about 0.3~bp smaller when options expire, but the relation with the gamma of the expiring options is not distinguishable from zero once implied volatility is held constant. They reverse more overnight on expiration days, 47\% against 41\%, mainly on the quarterly third Fridays, when index futures expire too.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{The order left for the auction, the closing move and the next open (basis points)}
@@ -358,7 +379,7 @@ Stock-days & 366,372 & 356,818 & 366,372 & 356,818 \\
 \subsection{Is the effect as large as the model implies?}
 \label{sec:magnitude}
 
-An effect of less than one percentage point may look like weak support for the model. It is not, because the model itself predicts a small one: the band is narrow. I simulate equation~\eqref{eq:eq} and the short-dealer case with the distribution of open interest over volume found in the data, a price impact proportional to volatility times the square root of the order over daily volume, and different assumptions on impact and on dealers' net share of open interest.\footnote{Impact coefficients of 0.5, 1 and 2; net shares of 10, 20 and 40\%; all dealers long, or 30\% of strikes with short dealers. The parameters are assumptions, not estimates. Code and results are in the replication repository.} The simulated effect of going from the 10th to the 90th percentile ranges from 0.25 to 2.9~pp. With a coefficient of one and a net share of 20\% it is 1.5~pp if dealers are long at every strike, and 0.6~pp if they are short at 30\% of them. The estimate of 0.84~pp lies inside this range.
+An effect of less than one percentage point may look like weak support for the model, but the model itself predicts a small one: the band is narrow. I simulate equation~\eqref{eq:eq} and the short-dealer case with the distribution of open interest over volume found in the data, a price impact proportional to volatility times the square root of the order over daily volume, and different assumptions on impact and on dealers' net share of open interest.\footnote{Impact coefficients of 0.5, 1 and 2; net shares of 10, 20 and 40\%; all dealers long, or 30\% of strikes with short dealers. The parameters are assumptions, not estimates. Code and results are in the replication repository.} The simulated effect of going from the 10th to the 90th percentile ranges from 0.25 to 2.9~pp. With a coefficient of one and a net share of 20\% it is 1.5~pp if dealers are long at every strike, and 0.6~pp if they are short at 30\% of them. The estimate of 0.84~pp lies inside this range.
 
 Three features of the data push the estimate down. Open interest is gross, and where dealers are short the effect has the opposite sign. It is measured the evening before: near the price, the contracts traded on the expiration day are 1.3 times those open the evening before, so the position at the close can be very different. And depth is approximated by average volume. One feature of the results does not fit the simplest version of the model. There, every pinned close is exactly at the strike, while in the data little more than a third of the effect within 0.25\% is within one cent. Prices gather near the strike more than on it, as one would expect if the pull acts mostly during the day and the auction only completes it.
 
@@ -369,8 +390,6 @@ The model says that the auction has one price when dealers are long and two when
 
 \section{Limitations}
 \label{sec:limits}
-
-\paragraph{The measure was chosen along the way.} Section~\ref{sec:design} explains when. The main safeguard is that the days around the expiration and the next expiration could have rejected the new measure and did not; a sample that played no part in the choice would be a better one.
 
 \paragraph{Open interest is not randomly assigned.} The main test removes everything that is common to a stock on a day, and the comparison with the next expiration removes what makes a strike popular at any maturity. What remains is a reason for traders to hold options that expire that day at the strikes near which the stock will close, beyond the starting distance: if they are good at guessing where the stock will settle, open interest predicts the close without moving it. The estimates are conditional associations that are consistent with hedging, not proof of it.
 
@@ -383,7 +402,7 @@ The model says that the auction has one price when dealers are long and two when
 
 The essay does not observe the same contracts under another settlement rule, so it cannot say whether options should settle at the close. It can say what the present rule does, and the model says what could change it.
 
-\paragraph{The distortion is real but small.} Going from little to much open interest over volume changes the outcome of about one close in 120 for the 0.25\% band. This matters more for option holders, who face uncertainty about exercise and assignment over the weekend, than for users of the closing price as a benchmark. The evidence gives no clear reason to move settlement away from the closing auction, and the main alternative has its own problem: \citet{BaltussenTersteggeWhelan2024} find large and reverting pressure at the special opening quotation used for SPX derivatives.
+\paragraph{The clustering is specific to the expiration, but small.} Going from little to much open interest over volume changes the outcome of about one close in 120 for the 0.25\% band. This matters more for option holders, who face uncertainty about exercise and assignment over the weekend, than for users of the closing price as a benchmark. The evidence gives no clear reason to move settlement away from the closing auction, and the main alternative has its own problem: \citet{BaltussenTersteggeWhelan2024} find large and reverting pressure at the special opening quotation used for SPX derivatives.
 
 \paragraph{A pinned price is not informative, but the quantity is.} Inside the band the price does not react to other orders, so the information they carry reaches the market only later. The share of the hedging order that is filled moves with the price that the auction would have set without it. This is a reason to publish imbalances, and the part of them due to price-contingent orders, in addition to the price. If liquidity suppliers can recognise hedging flow as uninformed they also absorb it at a lower price impact. This holds for a given amount of private information; when traders choose whether to acquire it, more transparency can raise or lower depth \citep[see the discussion of transparency in][]{deJongRindi2009}.
 
@@ -395,7 +414,7 @@ The essay does not observe the same contracts under another settlement rule, so 
 
 \section{Conclusion}
 
-Expiring options do pull the closing price of US stocks towards their strikes. Among the strikes of the same stock on the same day, closes cluster at those with much expiring open interest relative to the stock's volume, and the same strikes do not attract the price in the same way on the days before and after. The effect is modest, 0.84 percentage points on a probability of 9.2\%, and in line with what a simple model of dealer hedging implies. It is clear on third Fridays and weaker on other expirations. Most of it forms before the closing auction. The auction does the last step: it puts prices within a cent of the strike more often than the quotes before it, on expiration days only.
+The closing prices of US stocks cluster at the strikes of expiring options in the way that hedging by dealers would produce. Among the strikes of the same stock on the same day, closes cluster at those with much expiring open interest relative to the stock's volume, and the same strikes do not attract the price in the same way on the days before and after. The effect is modest, 0.84 percentage points on a probability of 9.2\%, and in line with what a simple model of dealer hedging implies. It is clear on third Fridays and weaker on other expirations. Most of it forms before the closing auction. The last step, from the closing quotes to the auction price, puts prices on the strike more often, on expiration days only. The tests are associations: they fit hedging, but they do not rule out that some traders push the price to the strike or foresee where it will settle.
 
 The comparison with the days around the expiration changed the conclusions of this essay. A measure of open interest that ignores volume finds an effect on the expiration day, but almost half of it is there on other days too. What survives is the measure that the model asks for, the position relative to depth.
 
@@ -411,7 +430,7 @@ Two questions stay open. The direction of the closing move does not reveal the h
 
 Table~\ref{tab:proxy} compares CRSP's closing bid and ask with TAQ quotes on 13 February 2009, the only day of millisecond TAQ data available to Bocconi users on WRDS. CRSP's quotes match the last quote before 16:00 more often than the first quote after it, and almost never the last quote of the following half hour. Because the quotes just before and just after 16:00 are often identical, the informative cases are the stocks where they differ: there CRSP agrees with the earlier quote about three times as often as with the later one for Nasdaq stocks, and one and a half times as often for NYSE stocks. The proxy is therefore mostly, but not always, a pre-auction quote. A single day in 2009 cannot prove that the relation holds after 2016, when quote sources and timestamps changed.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{CRSP closing quotes vs.\ TAQ quotes, 13 February 2009}
@@ -451,7 +470,7 @@ where $\mathrm{Exp}_{i,t}$ is one when stock $i$ has options expiring on day $t$
 
 \paragraph{Results.} The gradient is 3.5~pp steeper on expiration days than for the placebo ($t=6.1$, Table~\ref{tab:pinrob}), and about the same when date fixed effects are interacted with size deciles or when the price starts outside the band. This number needs care. Once third Fridays are dropped the difference disappears (0.5~pp, $t=0.5$, column~5). On third Fridays almost every optionable stock has expiring options, so there is hardly any placebo on the same day (537 stock-days). The cleanest comparison within this test uses stocks without weekly options and sets their third Fridays against their own other Fridays: the difference is 4.3~pp ($t=6.0$, column~6). It extends the finding to stocks that the main test mostly leaves out, but it cannot separate the expiration of their options from whatever else happens on third Fridays. The placebo gradient is negative ($-1.3$~pp, $t=-3.8$), while the model predicts zero, and on the range of open interest where the two groups overlap (column~4) the difference falls to 1.8~pp ($t=2.6$). Dropping index additions and deletions, Russell reconstitution days and expirations dominated by adjusted contracts leaves column~1 at 3.5~pp ($t=5.9$).
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Pinning across stocks at the max-OI strike (percentage points)}
@@ -505,7 +524,7 @@ where $\mathrm{GammaRank}_{i,t}$ is the rank from 0 to 1 and $X_{i,t}$ holds log
 
 \paragraph{Closing moves are slightly smaller when options expire.} Table~\ref{tab:mag} reports the absolute closing move. In the full sample (column~1) it is 1.9~bp smaller on average for a stock with options expiring, but this comparison includes stocks without listed options, whose closing moves average 45~bp (Table~\ref{tab:desc}), so anything that moves liquid and illiquid stocks differently on expiration Fridays is attributed to the expiration. Among optionable stocks the average effect is much smaller: $-0.11$~bp with date fixed effects, not significant, and $-0.24$ and $-0.28$~bp when stocks are compared within size or liquidity deciles of the same day (columns~3--4). With controls measured before the day, including the lagged spread, it is $-0.33$~bp (column~6). Against an average closing move of 8~bp for optionable stocks with nothing expiring, this is a reduction of roughly 3 to 4\%.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Size of the closing-price move (basis points)}
@@ -539,7 +558,7 @@ Stock-days & 1,491,988 & 1,218,833 & 1,218,833 & 1,218,833 & 1,037,424 & 1,218,3
 
 \paragraph{The gamma gradient weakens once implied volatility is held constant.} The gradient in Table~\ref{tab:mag} has the sign that hedging by long dealers implies. But gamma is high where implied volatility is low, and stocks that are expected to move little have smaller closing moves whether or not dealers hedge. Table~\ref{tab:iv} looks at expiring stock-days only, where implied volatility is observed. The gamma gradient of $-0.21$~bp falls to $-0.08$ ($t=-1.1$) with controls for implied volatility alone, while controls for distance from the strike alone leave it almost unchanged ($-0.18$). With both it is $-0.07$, and about the same when stocks are compared within implied-volatility deciles of the same day. Computing gamma with the same 30\% volatility for every stock, which removes implied volatility from the measure, and controlling for implied volatility gives 0.04. The data therefore give no clear support to the prediction. If hedging itself lowers expected volatility, these controls remove part of the effect, but daily data cannot separate this channel from the mechanical one.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Gamma intensity, implied volatility and the size of the closing move (expiring stock-days, bp)}
@@ -571,7 +590,7 @@ Stock-days & 398,765 & 398,765 & 398,765 & 398,765 & 398,765 & 398,765 \\
 
 \paragraph{Bid-ask bounce.} The closing move is measured from a midpoint and the next open is a trade price, so part of the reversal is mechanical. Columns 4--5 subtract the closing half-spread from the move, which sets to zero the 47\% of moves that lie within the spread. What remains reverses more, not less, and so does the difference between expiration days and other days ($-0.30$, $t=-3.6$). The quarterly dates stand out here too: the extra reversal is $-0.51$ on quarterly third Fridays and $-0.12$ on the others, and the difference is significant ($t=-2.5$). Finally, if pinning were undone at the next open, stocks that moved towards $\Kstar$ during an expiration day should then move away from it. They do so no more than on other days (column~6).
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Overnight reversals (optionable stocks)}
@@ -612,7 +631,7 @@ Stock-days & 1,235,061 & 1,235,061 & 1,235,061 & 1,235,061 & 1,235,061 & 200,219
 
 The proxy has two weaknesses. Implied volatility in the last week also depends on how far the strike is from the price, so the signal is partly a measure of distance, which the distance controls absorb only on average. And a rise in implied volatility relative to other stocks can signal stock-specific news, which makes any close less likely to land near a given strike. The distance-by-volatility controls use past realised volatility and do not remove this channel, so the result is compatible with the dealer-gamma interpretation without establishing it.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Pinning and a proxy for the sign of dealer positions (expiring stock-days)}
@@ -653,7 +672,7 @@ Stock-days & 83,379 & 83,379 & 83,379 & 83,379 & 83,379 \\
 
 Market makers' cumulated net flow at $\Kstar$ on C1 was positive in 59\% of the matched expirations and negative in 35\%. This is compatible with dealers being long gamma on average, but it does not establish it: a market maker who buys on C1 may be reducing a short position opened earlier or on another exchange. Six months are also too few for the pinning test itself: in this sub-sample even the base open-interest gradient is not distinguishable from zero. The weaker pinning in Table~\ref{tab:demand} is a fact about the data, but it cannot be attributed to dealers being short gamma; stock-specific news remains an equally good explanation.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Direct check with Cboe Open-Close data (C1, July--December 2022)}
@@ -694,7 +713,7 @@ Table~\ref{tab:calib} reports the outcome. Only open-interest building on its ow
 
 The more useful result is the negative one: none of these signals can be validated as a measure of who bought the options. The benchmark is itself noisy: it covers six months of one exchange, and noise pushes measured accuracy towards 50\% even for a signal that contains information. The sign of dealer positions could not be recovered with the data available here, which does not mean that it cannot be.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{Candidate proxies against Cboe signed volume, and exploratory pinning test}
@@ -735,7 +754,7 @@ When SPX options began to expire at the close on Tuesdays and Thursdays in 2022,
 
 The triple difference finds a small rise in the absolute closing move of S\&P~500 members on Tuesdays and Thursdays after 2022, 0.16~bp on a base of 2.2~bp, and no change in overnight returns (Table~\ref{tab:spx}). The placebo that moves the introduction back to April 2021 produces an estimate of the same size. The result therefore cannot be attributed to the new expirations, and the test is not informative.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
 \begin{threeparttable}
 \caption{SPX Tuesday and Thursday expirations: triple difference (basis points)}

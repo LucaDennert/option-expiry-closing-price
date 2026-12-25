@@ -51,7 +51,7 @@ main_forms,level_pin25,advw,626878,0.1558,0.02207
 main_forms,dose_level_pin25,adv_d0,626878,0.2628,0.1076
 main_forms,dose_level_pin25,adv_d1,626878,0.1206,0.04563
 main_forms,dose_level_pin25,adv_d2,626878,0.161,0.0239
-main_forms,both_pin25,loi,626878,0.1463,0.08299
+main_forms,both_pin25,log10,626878,0.3368,0.1911
 main_forms,both_pin25,advw,626878,0.1264,0.02843
 main_forms,callput_log_pin25,lc,626878,0.542,0.1266
 main_forms,callput_log_pin25,lp,626878,0.4136,0.1412
@@ -68,7 +68,7 @@ main_forms,level_pin10,advw,626878,0.103,0.01509
 main_forms,dose_level_pin10,adv_d0,626878,0.1048,0.08542
 main_forms,dose_level_pin10,adv_d1,626878,0.05829,0.03065
 main_forms,dose_level_pin10,adv_d2,626878,0.1134,0.01589
-main_forms,both_pin10,loi,626878,0.03683,0.04951
+main_forms,both_pin10,log10,626878,0.0848,0.114
 main_forms,both_pin10,advw,626878,0.09557,0.01882
 main_forms,callput_log_pin10,lc,626878,0.3039,0.08015
 main_forms,callput_log_pin10,lp,626878,0.2255,0.08501
