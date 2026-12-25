@@ -68,3 +68,9 @@ E5. Third Fridays and other expirations differ in the stocks they contain. Third
 E6. After E1-E5 were seen (written before estimation): on day 0, open interest over volume against the same measure for the next chain at the
     same strikes (Fridays); winsorising at 95% and at 99.9%; leaving out the quarterly third Fridays; leaving out the stock-days in the top
     decile of open interest over volume; stocks above and below the median of average daily dollar volume.
+
+## F. Rows for the tables, 25 December 2026 (27)
+
+Decision after A-E: the main test of the essay uses open interest over volume, next to log(1 + open interest), and is judged on day 0 net of
+the eight days around it. Script 27 repeats with that regressor the checks that Table 2 already reported for the log: strikes at least
+0.60% apart, volatility deciles, strikes inside and outside the band at the previous close, closing midpoint, distribution of the distance.
