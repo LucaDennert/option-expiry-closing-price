@@ -49,8 +49,8 @@ for dep in ["pin25", "pin10"]:
     note(f"dose_log_{dep}", est(G, dep, ["loi_d0", "loi_d1", "loi_d2"]), scale=S1, contrasts=[("loi_d2", "loi_d0")])
     note(f"level_{dep}", est(G, dep, ["advw"]), scale=100)
     note(f"dose_level_{dep}", est(G, dep, ["adv_d0", "adv_d1", "adv_d2"]), scale=100)
-    r = est(G, dep, ["loi", "advw"])
-    note(f"both_{dep}", r, scale=100)
+    G["log10"] = G.loi / L10  # coefficient = effect of ten times more
+    note(f"both_{dep}", est(G, dep, ["log10", "advw"]), scale=100)
     note(f"callput_log_{dep}", est(G, dep, ["lc", "lp"]), scale=S1, contrasts=[("lc", "lp")])
     note(f"callput_level_{dep}", est(G, dep, ["wc", "wp"]), scale=100, contrasts=[("wc", "wp")])
     save()

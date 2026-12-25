@@ -59,6 +59,7 @@ gc.collect()
 N = next_chain()
 S = 100 * L10
 KEEP = {}
+CAP = 21.56  # one cap for all samples and days: 99th percentile of open interest over volume on the expiration day
 
 
 def est_path(z, deps, xs):
@@ -94,7 +95,7 @@ for d_ in (0, -1, -2, -3, -4, 1, 2, 3, 4):
                    ("third_monthly", c.third & ~c.weekly)]:
         z = c if m is None else c[m]
         v = z[z.lev.notna()].copy()
-        v["lev"] = v.lev.clip(upper=v.lev.quantile(0.99))
+        v["lev"] = v.lev.clip(upper=CAP)
         for nm, zz, x, s_ in (("log", z, "x", S), ("lev", v, "lev", 100)):
             for dep, r in est_many(zz, ["pin25", "pin10", "pinx", "midx", "dx"], [x]).items():
                 r["I"] = r["I"].astype("float32")
